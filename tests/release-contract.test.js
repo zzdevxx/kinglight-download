@@ -6,6 +6,14 @@ import {
   SCHEMA_VERSION,
   STATUS_UNRELEASED,
   STATUS_AVAILABLE,
+  THEME_STORAGE_KEY,
+  directDownloadUrl,
+  compareReleaseTags,
+  mergeWorkerRelease,
+  getStoredTheme,
+  applyTheme,
+  initTheme,
+  initNav,
   initPortal,
   initScreenshot,
   validateReleaseSnapshot,
@@ -144,7 +152,8 @@ function portalNode(tagName = '') {
     },
     removeAttribute(name) {
       this.attributes.delete(name);
-    }
+    },
+    addEventListener() {}
   };
 }
 
@@ -588,17 +597,25 @@ test('tiga hukum privasi tersedia dan memakai chroma yang sama', () => {
   }
 });
 
-test('semua halaman memakai skema warna dark blue konsol dan kontrak lima keadaan', () => {
+test('semua halaman memakai skema warna dual dark/light dan kontrak lima keadaan', () => {
   for (const page of PAGES) {
     const html = read(page);
-    assert.match(html, /<meta name="color-scheme" content="dark">/, page);
+    assert.match(html, /<meta name="color-scheme" content="dark light">/, page);
+    assert.match(html, /localStorage\.getItem\('zzdree-theme'\)/, page);
+    assert.match(html, /<script type="module" src="\.\/site\.js\?design=remake"><\/script>/, page);
   }
   const css = read('../site.css');
   assert.match(css, /color-scheme:\s*dark;/);
+  assert.match(css, /color-scheme:\s*light;/);
+  assert.match(css, /html\.light\s*\{/);
   assert.match(css, /--bg:\s*#040814;/);
+  assert.match(css, /--bg:\s*#f3f6fc;/);
   assert.match(css, /--console:\s*#091b56;/);
+  assert.match(css, /--console:\s*#ffffff;/);
   assert.match(css, /--accent:\s*#6e9df8;/);
+  assert.match(css, /--accent:\s*#1d4ed8;/);
   assert.match(css, /--ink:\s*#f1f5ff;/);
+  assert.match(css, /--ink:\s*#0a1333;/);
   assert.match(css, /font-variant-numeric:\s*tabular-nums;/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /\.btn:hover/);
@@ -647,4 +664,233 @@ test('semua halaman memuat tautan hub header, canonical URL, dan lintas ekosiste
     assert.match(footer, /href="\.\/terms\.html"/, `${page} footer terms`);
     assert.match(footer, /href="\.\/data-deletion\.html"/, `${page} footer data-deletion`);
   }
+});
+
+test('header tiga zona terpadu tersedia di seluruh halaman dan CSS grid', () => {
+  const css = read('../site.css');
+  assert.match(css, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto\s+minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.site-nav\.is-open\s*\{/);
+
+  for (const page of PAGES) {
+    const html = read(page);
+    const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+    assert.match(header, /class="wordmark"/, page);
+    assert.match(header, /id="site-nav"/, page);
+    assert.match(header, /class="header-right"/, page);
+    assert.match(header, /class="header-actions"/, page);
+    assert.match(header, /class="header-controls"/, page);
+    assert.match(header, /id="theme-toggle"/, page);
+    assert.match(header, /id="nav-toggle"/, page);
+    assert.match(header, /aria-controls="site-nav"/, page);
+  }
+});
+
+test('beranda memuat tautan sumber GitHub Releases Terbaru dan Source ZIP', () => {
+  const html = read('../index.html');
+  assert.match(html, /href="https:\/\/github\.com\/zzdevxx\/kinglight\/releases\/latest"/);
+  assert.match(html, /href="https:\/\/github\.com\/zzdevxx\/kinglight\/archive\/refs\/heads\/main\.zip"/);
+});
+
+test('directDownloadUrl dan mergeWorkerRelease membangun rilis terbaru dengan aman', () => {
+  assert.equal(
+    directDownloadUrl('v0.2.0', 'Kinglight_0.2.0_x64-setup.exe'),
+    'https://zzdree.my.id/kinglight/download/Kinglight_0.2.0_x64-setup.exe?tag=v0.2.0'
+  );
+  assert.equal(directDownloadUrl('', 'a.exe'), '');
+  assert.equal(compareReleaseTags('v0.3.0', 'v0.2.0'), 1);
+  assert.equal(compareReleaseTags('v0.2.0', 'v0.2.0'), 0);
+  assert.equal(compareReleaseTags('v0.2.0-rc.1', 'v0.2.0'), -1);
+
+  const baseline = availableFixture({ version: '0.2.0', tag: 'v0.2.0' });
+  const newerWorker = {
+    app: 'kinglight',
+    tag: 'v0.3.0',
+    assets: [
+      { name: 'Kinglight_0.3.0_x64-setup.exe', size: 2200000, sha256: 'e'.repeat(64) },
+      { name: 'Kinglight_0.3.0_x64-portable.zip', size: 2400000, sha256: 'f'.repeat(64) }
+    ]
+  };
+  const merged = mergeWorkerRelease(baseline, newerWorker);
+  assert.equal(merged.tag, 'v0.3.0');
+  assert.equal(merged.version, '0.3.0');
+  assert.equal(merged.releaseUrl, 'https://github.com/zzdevxx/kinglight/releases/tag/v0.3.0');
+  assert.equal(merged.artifacts.length, 2);
+  assert.equal(merged.artifacts[0].sha256, 'e'.repeat(64));
+
+  const olderWorker = {
+    app: 'kinglight',
+    tag: 'v0.1.0',
+    assets: [{ name: 'Kinglight_0.1.0_x64-setup.exe', size: 1000, sha256: 'a'.repeat(64) }]
+  };
+  assert.equal(mergeWorkerRelease(baseline, olderWorker), baseline);
+  assert.equal(mergeWorkerRelease(baseline, null), baseline);
+});
+
+test('initPortal merender Direct download dan Unduh via GitHub dari snapshot terbaru', async () => {
+  const dom = portalDom();
+  const previousDocument = globalThis.document;
+  const previousFetch = globalThis.fetch;
+  globalThis.document = dom.document;
+
+  const baseline = availableFixture({
+    version: '0.2.0',
+    tag: 'v0.2.0',
+    releaseUrl: 'https://github.com/zzdevxx/kinglight/releases/tag/v0.2.0',
+    artifacts: [{ ...TEST_INSTALLER, url: 'https://github.com/zzdevxx/kinglight/releases/download/v0.2.0/Kinglight_setup.exe' }]
+  });
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('/kinglight/sha256')) {
+      return {
+        ok: true,
+        async json() {
+          return {
+            app: 'kinglight',
+            tag: 'v0.3.0',
+            assets: [
+              { name: 'Kinglight_0.3.0_x64-setup.exe', size: 3000000, sha256: 'e'.repeat(64) }
+            ]
+          };
+        }
+      };
+    }
+    return {
+      ok: true,
+      async json() {
+        return baseline;
+      }
+    };
+  };
+
+  try {
+    await initPortal(dom.root);
+  } finally {
+    if (previousDocument === undefined) {
+      delete globalThis.document;
+    } else {
+      globalThis.document = previousDocument;
+    }
+    globalThis.fetch = previousFetch;
+  }
+
+  assert.equal(dom.nodes.get('#release').dataset.state, 'available');
+  assert.equal(dom.nodes.get('#release-title').textContent, 'Versi 0.3.0');
+  const heroHrefs = dom.nodes.get('#hero-actions').children.map((node) => node.href);
+  assert.ok(heroHrefs.includes('https://github.com/zzdevxx/kinglight/releases/download/v0.3.0/Kinglight_0.3.0_x64-setup.exe'));
+  assert.ok(heroHrefs.includes('https://zzdree.my.id/kinglight/download/Kinglight_0.3.0_x64-setup.exe?tag=v0.3.0'));
+
+  const releaseChildren = dom.nodes.get('#release-content').children;
+  const actionsNode = releaseChildren.find((node) => node.className === 'release-actions');
+  assert.ok(actionsNode);
+  const actionLabels = actionsNode.children.map((node) => node.children[0]);
+  assert.ok(actionLabels.includes('Direct download'));
+  assert.ok(actionLabels.includes('Buka GitHub Release'));
+});
+
+test('initTheme mengelola class tema, tombol toggle, dan fallback localStorage', () => {
+  const store = new Map();
+  const storage = {
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, val) => store.set(key, String(val))
+  };
+  const classes = new Set(['dark']);
+  const icon = { textContent: '' };
+  const listeners = new Map();
+  const toggleBtn = {
+    attributes: new Map(),
+    setAttribute(k, v) { this.attributes.set(k, v); },
+    querySelector(sel) { return sel === '.theme-icon' ? icon : null; },
+    addEventListener(type, fn) { listeners.set(type, fn); }
+  };
+  const root = {
+    documentElement: {
+      classList: {
+        contains: (c) => classes.has(c),
+        add: (c) => classes.add(c),
+        remove: (...list) => list.forEach((c) => classes.delete(c))
+      }
+    },
+    querySelector(sel) {
+      return sel === '#theme-toggle' ? toggleBtn : null;
+    }
+  };
+
+  assert.equal(getStoredTheme(storage), 'dark');
+  initTheme(root, storage);
+  assert.equal(toggleBtn.attributes.get('aria-pressed'), 'false');
+  assert.equal(icon.textContent, '☀');
+
+  listeners.get('click')();
+  assert.equal(classes.has('light'), true);
+  assert.equal(classes.has('dark'), false);
+  assert.equal(store.get(THEME_STORAGE_KEY), 'light');
+  assert.equal(toggleBtn.attributes.get('aria-pressed'), 'true');
+  assert.equal(icon.textContent, '☾');
+
+  listeners.get('click')();
+  assert.equal(classes.has('dark'), true);
+  assert.equal(store.get(THEME_STORAGE_KEY), 'dark');
+
+  const brokenStorage = {
+    getItem() { throw new Error('blocked'); },
+    setItem() { throw new Error('blocked'); }
+  };
+  assert.equal(getStoredTheme(brokenStorage), 'dark');
+  assert.equal(applyTheme('light', root, brokenStorage), 'light');
+});
+
+test('initNav membuka drawer, menutup pada klik tautan/luar/Escape, dan mengembalikan fokus', () => {
+  const navClasses = new Set();
+  const toggleAttrs = new Map();
+  const toggleListeners = new Map();
+  const navListeners = new Map();
+  const rootListeners = new Map();
+  let focused = false;
+
+  const linkNode = { tagName: 'A', closest: (s) => (s === 'a' ? linkNode : null) };
+  const outsideNode = { tagName: 'DIV' };
+
+  const toggle = {
+    setAttribute(k, v) { toggleAttrs.set(k, v); },
+    addEventListener(type, fn) { toggleListeners.set(type, fn); },
+    contains(el) { return el === toggle; },
+    focus() { focused = true; }
+  };
+  const nav = {
+    classList: {
+      toggle(cls, force) {
+        if (force) navClasses.add(cls);
+        else navClasses.delete(cls);
+      }
+    },
+    addEventListener(type, fn) { navListeners.set(type, fn); },
+    contains(el) { return el === nav || el === linkNode; }
+  };
+  const root = {
+    querySelector(sel) {
+      if (sel === '#nav-toggle') return toggle;
+      if (sel === '#site-nav') return nav;
+      return null;
+    },
+    addEventListener(type, fn) { rootListeners.set(type, fn); }
+  };
+
+  initNav(root, null);
+  toggleListeners.get('click')();
+  assert.equal(navClasses.has('is-open'), true);
+  assert.equal(toggleAttrs.get('aria-expanded'), 'true');
+
+  navListeners.get('click')({ target: linkNode });
+  assert.equal(navClasses.has('is-open'), false);
+  assert.equal(toggleAttrs.get('aria-expanded'), 'false');
+
+  toggleListeners.get('click')();
+  assert.equal(navClasses.has('is-open'), true);
+  rootListeners.get('click')({ target: outsideNode });
+  assert.equal(navClasses.has('is-open'), false);
+
+  toggleListeners.get('click')();
+  assert.equal(navClasses.has('is-open'), true);
+  rootListeners.get('keydown')({ key: 'Escape' });
+  assert.equal(navClasses.has('is-open'), false);
+  assert.equal(focused, true);
 });

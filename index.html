@@ -3,11 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <title>Kinglight - Simulator konsol lighting dan Art-Net</title>
   <meta name="description" content="Simulator konsol lighting untuk merancang beam dan Shape, lalu mengirim Art-Net ke fixture. Unduh Kinglight untuk Windows.">
   <link rel="canonical" href="https://zzdree.my.id/kinglight/">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('zzdree-theme') === 'light' ? 'light' : 'dark';
+        document.documentElement.classList.add(theme);
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="./site.css?design=remake">
   <script type="module" src="./site.js?design=remake"></script>
 </head>
@@ -20,13 +30,31 @@
         <span class="wordmark-mark" aria-hidden="true">KL</span>
         <span class="wordmark-text">Kinglight</span>
       </a>
-      <nav class="site-nav" aria-label="Navigasi utama">
+      <nav id="site-nav" class="site-nav" aria-label="Navigasi utama">
         <a href="#download">Unduh</a>
         <a href="#walkthrough">Cara pakai</a>
         <a href="#requirements">Persyaratan</a>
         <a href="./privacy.html">Privasi</a>
-        <a class="nav-hub" href="https://zzdree.my.id/home" target="_blank" rel="noopener noreferrer">Hub zzdree<span class="sr-only">, membuka tab baru</span></a>
+        <div class="nav-drawer-actions">
+          <a class="btn btn--quiet" href="https://zzdree.my.id/home" target="_blank" rel="noopener noreferrer">Hub /home<span class="sr-only">, membuka tab baru</span></a>
+          <a class="btn btn--primary" href="#download">Unduh</a>
+        </div>
       </nav>
+      <div class="header-right">
+        <div class="header-actions">
+          <a class="btn btn--quiet btn--header" href="https://zzdree.my.id/home" target="_blank" rel="noopener noreferrer">Hub /home<span class="sr-only">, membuka tab baru</span></a>
+          <a class="btn btn--primary btn--header" href="#download">Unduh</a>
+        </div>
+        <div class="header-controls">
+          <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Ganti ke mode terang" aria-pressed="false" title="Mode terang">
+            <span class="theme-icon" aria-hidden="true">&#9728;</span>
+          </button>
+          <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Buka menu navigasi">
+            <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="nav-toggle-label">Menu</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -148,6 +176,8 @@
         <p>Kode sumber, rilis, dan data rilis.</p>
       </div>
       <ul class="source-list">
+        <li><a class="text-link" href="https://github.com/zzdevxx/kinglight/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases Terbaru<span class="sr-only">, membuka tab baru</span></a></li>
+        <li><a class="text-link" href="https://github.com/zzdevxx/kinglight/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Unduh Source Terbaru (ZIP)<span class="sr-only">, membuka tab baru</span></a></li>
         <li><a class="text-link" href="https://github.com/zzdevxx/kinglight" target="_blank" rel="noopener noreferrer">Sumber aplikasi Kinglight<span class="sr-only">, membuka tab baru</span></a></li>
         <li><a class="text-link" href="https://github.com/zzdevxx/kinglight-download" target="_blank" rel="noopener noreferrer">Sumber portal Kinglight<span class="sr-only">, membuka tab baru</span></a></li>
         <li><a class="text-link" href="./release.json">Data rilis</a></li>

@@ -6,6 +6,9 @@
 export const SCHEMA_VERSION = 1;
 export const STATUS_UNRELEASED = 'unreleased';
 export const STATUS_AVAILABLE = 'available';
+export const THEME_STORAGE_KEY = 'zzdree-theme';
+export const WORKER_SHA256_URL = 'https://zzdree.my.id/kinglight/sha256';
+export const DIRECT_DOWNLOAD_BASE = 'https://zzdree.my.id/kinglight/download';
 
 const RELEASE_PATH = '/zzdevxx/kinglight/releases/';
 const REQUIRED_RELEASE_FIELDS = [
@@ -317,7 +320,126 @@ function externalLink(label, url, className) {
   return link;
 }
 
-function renderHeroActions(root, selection) {
+export function directDownloadUrl(tag, fileName) {
+  if (!isNonEmptyText(tag) || !isNonEmptyText(fileName)) {
+    return '';
+  }
+  return `${DIRECT_DOWNLOAD_BASE}/${encodeURIComponent(fileName.trim())}?tag=${encodeURIComponent(tag.trim())}`;
+}
+
+function parseSemverTag(tag) {
+  if (!isNonEmptyText(tag)) {
+    return null;
+  }
+  const match = tag.trim().match(/^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/i);
+  if (!match) {
+    return null;
+  }
+  return {
+    major: Number(match[1]),
+    minor: Number(match[2]),
+    patch: Number(match[3]),
+    prerelease: match[4] || ''
+  };
+}
+
+export function compareReleaseTags(a, b) {
+  const left = parseSemverTag(a);
+  const right = parseSemverTag(b);
+  if (!left || !right) {
+    return 0;
+  }
+  if (left.major !== right.major) return left.major > right.major ? 1 : -1;
+  if (left.minor !== right.minor) return left.minor > right.minor ? 1 : -1;
+  if (left.patch !== right.patch) return left.patch > right.patch ? 1 : -1;
+  if (left.prerelease === right.prerelease) return 0;
+  if (!left.prerelease) return 1;
+  if (!right.prerelease) return -1;
+  return left.prerelease > right.prerelease ? 1 : -1;
+}
+
+export function mergeWorkerRelease(baseline, workerPayload) {
+  if (
+    !isRecord(workerPayload)
+    || !isNonEmptyText(workerPayload.tag)
+    || !Array.isArray(workerPayload.assets)
+    || workerPayload.assets.length === 0
+  ) {
+    return baseline;
+  }
+
+  const tag = workerPayload.tag.trim();
+  const shouldUpgrade = baseline.status === STATUS_UNRELEASED || compareReleaseTags(tag, baseline.tag) > 0;
+  if (!shouldUpgrade) {
+    return baseline;
+  }
+
+  const releaseUrl = isOfficialReleaseUrl(workerPayload.releaseUrl)
+    ? workerPayload.releaseUrl
+    : `https://github.com/zzdevxx/kinglight/releases/tag/${encodeURIComponent(tag)}`;
+  if (!isOfficialReleaseUrl(releaseUrl)) {
+    return baseline;
+  }
+
+  const artifacts = [];
+  const seenUrls = new Set();
+  for (const asset of workerPayload.assets) {
+    if (
+      !isRecord(asset)
+      || !isNonEmptyText(asset.name)
+      || !Number.isSafeInteger(asset.size)
+      || asset.size < 0
+      || !isSha256(asset.sha256)
+    ) {
+      return baseline;
+    }
+    const fileName = asset.name.trim();
+    const url = `https://github.com/zzdevxx/kinglight/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(fileName)}`;
+    if (!isOfficialAssetUrl(url) || seenUrls.has(url)) {
+      return baseline;
+    }
+    seenUrls.add(url);
+    artifacts.push({
+      platform: isNonEmptyText(asset.platform) ? asset.platform.trim() : 'windows',
+      arch: isNonEmptyText(asset.arch) ? asset.arch.trim() : 'x64',
+      fileName,
+      url,
+      sizeBytes: asset.size,
+      sha256: asset.sha256.toLowerCase()
+    });
+  }
+
+  const version = isNonEmptyText(workerPayload.version)
+    ? workerPayload.version.trim()
+    : tag.replace(/^v/i, '');
+  const publishedAt = isIsoTimestamp(workerPayload.publishedAt)
+    ? workerPayload.publishedAt
+    : (isIsoTimestamp(workerPayload.published_at) ? workerPayload.published_at : null);
+  const sourceCommit = isFullCommitSha(workerPayload.sourceCommit)
+    ? workerPayload.sourceCommit.toLowerCase()
+    : null;
+  const channel = isNonEmptyText(workerPayload.channel)
+    ? workerPayload.channel.trim()
+    : (baseline.channel || 'stable');
+  const notesUrl = isOfficialNotesUrl(workerPayload.notesUrl)
+    ? workerPayload.notesUrl
+    : null;
+
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    status: STATUS_AVAILABLE,
+    version,
+    tag,
+    sourceCommit,
+    publishedAt,
+    channel,
+    releaseUrl,
+    notesUrl,
+    artifacts
+  };
+}
+
+function renderHeroActions(root, selection, release) {
   const host = root.querySelector('#hero-actions');
   if (!host || !selection.primary) {
     return;
@@ -326,6 +448,10 @@ function renderHeroActions(root, selection) {
   clear(host);
   const label = selection.installer === selection.primary ? 'Unduh untuk Windows' : 'Unduh portable';
   host.append(externalLink(label, selection.primary.url, 'btn btn--primary'));
+  const directUrl = release?.tag ? directDownloadUrl(release.tag, selection.primary.fileName) : '';
+  if (directUrl) {
+    host.append(externalLink('Direct download', directUrl, 'btn btn--quiet'));
+  }
   if (selection.portable && selection.portable !== selection.primary) {
     host.append(externalLink('Versi portable', selection.portable.url, 'btn btn--quiet'));
   }
@@ -353,7 +479,7 @@ function renderUnreleased(setState, content) {
   content.append(list);
 }
 
-function renderArtifact(artifact) {
+function renderArtifact(artifact, release) {
   const item = element('article', 'artifact-row');
   const head = element('div', 'artifact-head');
   head.append(
@@ -363,7 +489,14 @@ function renderArtifact(artifact) {
 
   const size = element('p', 'artifact-size', `${formatBytes(artifact.sizeBytes)} (${artifact.sizeBytes} byte)`);
   const actions = element('div', 'artifact-actions');
-  actions.append(externalLink(`Unduh ${artifact.fileName}`, artifact.url, 'btn'));
+  const directUrl = release?.tag ? directDownloadUrl(release.tag, artifact.fileName) : '';
+  if (directUrl) {
+    actions.append(externalLink('Direct download', directUrl, 'btn btn--primary'));
+  }
+  actions.append(externalLink('Unduh via GitHub', artifact.url, 'btn'));
+  if (release?.releaseUrl) {
+    actions.append(externalLink('Buka GitHub Release', release.releaseUrl, 'btn btn--quiet'));
+  }
   item.append(head, size, actions);
   return item;
 }
@@ -405,7 +538,7 @@ function renderAvailable(setState, content, release, root) {
   const selection = selectDownloadArtifacts(release.artifacts);
   const primary = selection.primary;
   setState('available', `Versi ${release.version}`, 'Unduhan resmi dari GitHub Release Kinglight.');
-  renderHeroActions(root, selection);
+  renderHeroActions(root, selection, release);
 
   const heroStatus = root.querySelector('#hero-status');
   if (heroStatus) {
@@ -422,16 +555,21 @@ function renderAvailable(setState, content, release, root) {
     reqFile.textContent = primary.fileName;
   }
 
+  const publishedText = formatPublishedAt(release.publishedAt);
   const summary = element('div', 'release-summary');
   summary.append(
     element('p', 'release-version', release.version),
-    element('p', 'release-context', `${release.channel}, ${formatPublishedAt(release.publishedAt)}`)
+    element('p', 'release-context', publishedText ? `${release.channel}, ${publishedText}` : release.channel)
   );
   content.append(summary);
 
   const actions = element('div', 'release-actions');
   if (primary) {
-    actions.append(externalLink(`Unduh ${primary.fileName}`, primary.url, 'btn btn--primary'));
+    const directUrl = release.tag ? directDownloadUrl(release.tag, primary.fileName) : '';
+    if (directUrl) {
+      actions.append(externalLink('Direct download', directUrl, 'btn btn--primary'));
+    }
+    actions.append(externalLink(`Unduh via GitHub (${primary.fileName})`, primary.url, directUrl ? 'btn btn--quiet' : 'btn btn--primary'));
   }
   if (selection.portable && selection.portable !== primary) {
     actions.append(externalLink('Versi portable', selection.portable.url, 'btn btn--quiet'));
@@ -441,7 +579,7 @@ function renderAvailable(setState, content, release, root) {
 
   const list = element('div', 'artifact-list');
   for (const artifact of release.artifacts) {
-    list.append(renderArtifact(artifact));
+    list.append(renderArtifact(artifact, release));
   }
   content.append(list);
 
@@ -454,8 +592,13 @@ function renderAvailable(setState, content, release, root) {
   addTerm(meta, 'Versi', release.version, true);
   addTerm(meta, 'Tag', release.tag);
   addTerm(meta, 'Kanal', release.channel);
-  addTerm(meta, 'Diterbitkan', formatPublishedAt(release.publishedAt), true);
-  addTerm(meta, 'Commit sumber', shortCommit(release.sourceCommit), true);
+  if (publishedText) {
+    addTerm(meta, 'Diterbitkan', publishedText, true);
+  }
+  const commitText = shortCommit(release.sourceCommit);
+  if (commitText) {
+    addTerm(meta, 'Commit sumber', commitText, true);
+  }
   if (release.notesUrl) {
     const notes = element('dd');
     notes.append(externalLink('Catatan rilis', release.notesUrl, 'text-link'));
@@ -469,6 +612,27 @@ function renderAvailable(setState, content, release, root) {
   addParagraph(body, 'Periksa hash berkas dengan Get-FileHash nama-berkas -Algorithm SHA256 di PowerShell.', 'muted');
   details.append(body);
   content.append(details);
+}
+
+async function fetchWorkerRelease(timeoutMs = 3500) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const response = await fetch(WORKER_SHA256_URL, {
+      cache: 'no-store',
+      ...(controller ? { signal: controller.signal } : {})
+    });
+    if (!response.ok) {
+      return null;
+    }
+    return await response.json();
+  } catch {
+    return null;
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+  }
 }
 
 export async function initPortal(root = globalThis.document) {
@@ -538,12 +702,15 @@ export async function initPortal(root = globalThis.document) {
       return;
     }
 
-    if (result.release.status === STATUS_UNRELEASED) {
+    const workerPayload = await fetchWorkerRelease();
+    const release = mergeWorkerRelease(result.release, workerPayload);
+
+    if (release.status === STATUS_UNRELEASED) {
       renderUnreleased(setState, content);
       return;
     }
 
-    renderAvailable(setState, content, result.release, root);
+    renderAvailable(setState, content, release, root);
   } catch (error) {
     setState(
       'error',
@@ -591,8 +758,131 @@ export function initScreenshot(root = globalThis.document) {
   }
 }
 
+export function getStoredTheme(storage = globalThis.localStorage) {
+  try {
+    return storage && storage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+export function applyTheme(theme, root = globalThis.document, storage = globalThis.localStorage) {
+  const resolved = theme === 'light' ? 'light' : 'dark';
+  const docEl = root?.documentElement;
+  if (docEl?.classList) {
+    docEl.classList.remove('light', 'dark');
+    docEl.classList.add(resolved);
+  }
+  if (storage && typeof storage.setItem === 'function') {
+    try {
+      storage.setItem(THEME_STORAGE_KEY, resolved);
+    } catch {
+      // Abaikan jika browser menolak penulisan localStorage.
+    }
+  }
+
+  const button = root?.querySelector?.('#theme-toggle');
+  if (button) {
+    const isLight = resolved === 'light';
+    button.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+    button.setAttribute('aria-label', isLight ? 'Ganti ke mode gelap' : 'Ganti ke mode terang');
+    button.setAttribute('title', isLight ? 'Mode gelap' : 'Mode terang');
+    const icon = button.querySelector?.('.theme-icon');
+    const symbol = isLight ? '☾' : '☀';
+    if (icon) {
+      icon.textContent = symbol;
+    } else {
+      button.textContent = symbol;
+    }
+  }
+  return resolved;
+}
+
+export function initTheme(root = globalThis.document, storage = globalThis.localStorage) {
+  const docEl = root?.documentElement;
+  const initial = docEl?.classList?.contains('light')
+    ? 'light'
+    : docEl?.classList?.contains('dark')
+      ? 'dark'
+      : getStoredTheme(storage);
+  applyTheme(initial, root, null);
+
+  const button = root?.querySelector?.('#theme-toggle');
+  if (!button) {
+    return;
+  }
+  button.addEventListener('click', () => {
+    const current = docEl?.classList?.contains('light') ? 'light' : 'dark';
+    applyTheme(current === 'light' ? 'dark' : 'light', root, storage);
+  });
+}
+
+export function initNav(root = globalThis.document, win = globalThis.window) {
+  const toggle = root?.querySelector?.('#nav-toggle');
+  const nav = root?.querySelector?.('#site-nav');
+  if (!toggle || !nav) {
+    return;
+  }
+
+  let isOpen = false;
+  const setOpen = (next, restoreFocus = false) => {
+    isOpen = Boolean(next);
+    nav.classList.toggle('is-open', isOpen);
+    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    toggle.setAttribute('aria-label', isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+    if (!isOpen && restoreFocus && typeof toggle.focus === 'function') {
+      toggle.focus();
+    }
+  };
+
+  toggle.addEventListener('click', () => {
+    setOpen(!isOpen);
+  });
+
+  nav.addEventListener('click', (event) => {
+    const target = event?.target;
+    const link = typeof target?.closest === 'function'
+      ? target.closest('a')
+      : (target?.tagName === 'A' ? target : null);
+    if (link) {
+      setOpen(false);
+    }
+  });
+
+  root.addEventListener('click', (event) => {
+    if (!isOpen) {
+      return;
+    }
+    const target = event?.target;
+    if (nav.contains(target) || toggle.contains(target)) {
+      return;
+    }
+    setOpen(false);
+  });
+
+  root.addEventListener('keydown', (event) => {
+    if (event?.key === 'Escape' && isOpen) {
+      setOpen(false, true);
+    }
+  });
+
+  if (win && typeof win.matchMedia === 'function') {
+    const mq = win.matchMedia('(min-width: 901px)');
+    const onChange = (event) => {
+      if (event.matches && isOpen) {
+        setOpen(false);
+      }
+    };
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+    }
+  }
+}
+
 if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   const start = () => {
+    initTheme(document, window.localStorage);
+    initNav(document, window);
     void initPortal(document);
     initScreenshot(document);
   };

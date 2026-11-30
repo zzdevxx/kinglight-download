@@ -3,12 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <title>Ketentuan - Kinglight</title>
   <meta name="description" content="Ketentuan penggunaan portal dan tautan unduhan Kinglight.">
   <link rel="canonical" href="https://zzdree.my.id/kinglight/terms.html">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem('zzdree-theme') === 'light' ? 'light' : 'dark';
+        document.documentElement.classList.add(theme);
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="./site.css?design=remake">
+  <script type="module" src="./site.js?design=remake"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Lewati ke konten utama</a>
@@ -19,13 +30,31 @@
         <span class="wordmark-mark" aria-hidden="true">KL</span>
         <span class="wordmark-text">Kinglight</span>
       </a>
-      <nav class="site-nav" aria-label="Navigasi utama">
+      <nav id="site-nav" class="site-nav" aria-label="Navigasi utama">
         <a href="./index.html">Beranda</a>
         <a href="./privacy.html">Privasi</a>
         <a href="./terms.html" aria-current="page">Ketentuan</a>
         <a href="./data-deletion.html">Hapus data</a>
-        <a class="nav-hub" href="https://zzdree.my.id/home" target="_blank" rel="noopener noreferrer">Hub zzdree<span class="sr-only">, membuka tab baru</span></a>
+        <div class="nav-drawer-actions">
+          <a class="btn btn--quiet" href="https://zzdree.my.id/home" target="_blank" rel="noopener noreferrer">Hub /home<span class="sr-only">, membuka tab baru</span></a>
+          <a class="btn btn--primary" href="./index.html#download">Unduh</a>
+        </div>
       </nav>
+      <div class="header-right">
+        <div class="header-actions">
+          <a class="btn btn--quiet btn--header" href="https://zzdree.my.id/home" target="_blank" rel="noopener noreferrer">Hub /home<span class="sr-only">, membuka tab baru</span></a>
+          <a class="btn btn--primary btn--header" href="./index.html#download">Unduh</a>
+        </div>
+        <div class="header-controls">
+          <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Ganti ke mode terang" aria-pressed="false" title="Mode terang">
+            <span class="theme-icon" aria-hidden="true">&#9728;</span>
+          </button>
+          <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Buka menu navigasi">
+            <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="nav-toggle-label">Menu</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
