@@ -612,6 +612,7 @@ function renderAvailable(setState, content, release, root) {
   addParagraph(body, 'Periksa hash berkas dengan Get-FileHash nama-berkas -Algorithm SHA256 di PowerShell.', 'muted');
   details.append(body);
   content.append(details);
+  observeRevealElements(root, globalThis.window);
 }
 
 async function fetchWorkerRelease(timeoutMs = 3500) {
@@ -879,10 +880,119 @@ export function initNav(root = globalThis.document, win = globalThis.window) {
   }
 }
 
+const REVEAL_SELECTOR = '.section, .legal-section, .walkthrough-list li, .requirements-list > div, .source-list li, .artifact-row';
+let activeRevealObserver = null;
+
+function markRevealed(node) {
+  if (node?.classList && typeof node.classList.add === 'function') {
+    node.classList.add('is-revealed');
+  }
+}
+
+function isSectionReveal(node) {
+  return Boolean(
+    node?.classList
+    && (node.classList.contains('section') || node.classList.contains('legal-section'))
+  );
+}
+
+export function observeRevealElements(root = globalThis.document, win = globalThis.window) {
+  if (!root || typeof root.querySelectorAll !== 'function') {
+    return [];
+  }
+  const nodes = Array.from(root.querySelectorAll(REVEAL_SELECTOR));
+  if (nodes.length === 0) {
+    return [];
+  }
+
+  const reducedMotion = Boolean(
+    win
+    && typeof win.matchMedia === 'function'
+    && win.matchMedia('(prefers-reduced-motion: reduce)')?.matches
+  );
+  const hasObserver = Boolean(win && typeof win.IntersectionObserver === 'function');
+  const groupCounts = new WeakMap();
+
+  for (const node of nodes) {
+    if (node.classList?.contains?.('is-revealed')) {
+      continue;
+    }
+    if (node.dataset && !node.dataset.reveal) {
+      node.dataset.reveal = 'true';
+    }
+
+    let step = 0;
+    if (!isSectionReveal(node) && node.parentNode && typeof node.parentNode === 'object') {
+      const current = groupCounts.get(node.parentNode) ?? 0;
+      step = Math.min(current, 5);
+      groupCounts.set(node.parentNode, current + 1);
+    }
+
+    if (node.style && typeof node.style.setProperty === 'function') {
+      node.style.setProperty('--reveal-delay', `${step * 40}ms`);
+    }
+
+    if (reducedMotion || !hasObserver) {
+      markRevealed(node);
+      continue;
+    }
+
+    if (activeRevealObserver && typeof activeRevealObserver.observe === 'function') {
+      activeRevealObserver.observe(node);
+    }
+  }
+
+  return nodes;
+}
+
+export function initReveal(root = globalThis.document, win = globalThis.window) {
+  if (!root || typeof root.querySelectorAll !== 'function') {
+    return null;
+  }
+
+  const reducedMotion = Boolean(
+    win
+    && typeof win.matchMedia === 'function'
+    && win.matchMedia('(prefers-reduced-motion: reduce)')?.matches
+  );
+
+  if (reducedMotion || !win || typeof win.IntersectionObserver !== 'function') {
+    const nodes = observeRevealElements(root, win);
+    nodes.forEach(markRevealed);
+    return null;
+  }
+
+  if (root.documentElement?.classList && typeof root.documentElement.classList.add === 'function') {
+    root.documentElement.classList.add('has-reveal');
+  }
+
+  if (activeRevealObserver && typeof activeRevealObserver.disconnect === 'function') {
+    activeRevealObserver.disconnect();
+  }
+
+  activeRevealObserver = new win.IntersectionObserver(
+    (entries, observer) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting || entry.intersectionRatio > 0) {
+          markRevealed(entry.target);
+          if (observer && typeof observer.unobserve === 'function') {
+            observer.unobserve(entry.target);
+          }
+        }
+      }
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+  );
+
+  observeRevealElements(root, win);
+  return activeRevealObserver;
+}
+
 if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   const start = () => {
     initTheme(document, window.localStorage);
     initNav(document, window);
+    initReveal(document, window);
     void initPortal(document);
     initScreenshot(document);
   };

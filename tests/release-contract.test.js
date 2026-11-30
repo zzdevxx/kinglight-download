@@ -14,6 +14,8 @@ import {
   applyTheme,
   initTheme,
   initNav,
+  initReveal,
+  observeRevealElements,
   initPortal,
   initScreenshot,
   validateReleaseSnapshot,
@@ -571,10 +573,15 @@ test('font display self-hosted memakai lisensi yang disertakan', () => {
   assert.match(read('../assets/fonts/OFL.txt'), /SIL OPEN FONT LICENSE Version 1\.1/i);
 });
 
-test('suffix tab baru hanya untuk pembaca layar', () => {
+test('suffix tab baru hanya untuk tautan eksternal luar zzdree, sementara tombol Home tetap satu tab', () => {
   for (const page of PAGES) {
     const anchors = [...read(page).matchAll(/<a\b[^>]*href="https:\/\/[^"]+"[^>]*>[\s\S]*?<\/a>/g)].map((match) => match[0]);
     for (const anchor of anchors) {
+      if (/href="https:\/\/zzdree\.my\.id\/home"/.test(anchor)) {
+        assert.doesNotMatch(anchor, /target="_blank"/, `${page} Home tidak boleh buka tab baru: ${anchor}`);
+        assert.doesNotMatch(anchor, /membuka tab baru/i, `${page} Home tidak boleh memakai suffix tab baru: ${anchor}`);
+        continue;
+      }
       assert.match(anchor, /target="_blank"/, `${page}: ${anchor}`);
       assert.match(anchor, /rel="noopener noreferrer"/, `${page}: ${anchor}`);
       assert.match(anchor, /<span class="sr-only">, membuka tab baru<\/span>/, `${page}: ${anchor}`);
@@ -655,8 +662,9 @@ test('semua halaman memuat tautan hub header, canonical URL, dan lintas ekosiste
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
     const ecosystem = footer.match(/<nav class="footer-ecosystem"[\s\S]*?<\/nav>/)?.[0] ?? '';
-    assert.match(header, /href="https:\/\/zzdree\.my\.id\/home"/, `${page} header`);
-    assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/home"/, `${page} footer home`);
+    assert.match(header, /href="https:\/\/zzdree\.my\.id\/home">Home<\/a>/, `${page} header Home`);
+    assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/home">Home<\/a>/, `${page} footer Home`);
+    assert.doesNotMatch(html, /Hub \/home|Hub zzdree/, `${page} tidak boleh memakai label Hub lama`);
     assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/banklycs\/"/, `${page} footer banklycs`);
     assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/zzluxora\/"/, `${page} footer zzluxora`);
     assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/in26\/"/, `${page} footer in26`);
@@ -894,3 +902,117 @@ test('initNav membuka drawer, menutup pada klik tautan/luar/Escape, dan mengemba
   assert.equal(navClasses.has('is-open'), false);
   assert.equal(focused, true);
 });
+
+test('semua halaman memuat Google Fonts DM Sans + JetBrains Mono dan palet Dark Blue Ocean dengan efek glass', () => {
+  for (const page of PAGES) {
+    const html = read(page);
+    assert.match(html, /fonts\.googleapis\.com\/css2\?family=DM\+Sans:wght@400;500;600;700&family=JetBrains\+Mono:wght@500;600;700&display=swap/, page);
+  }
+
+  const css = read('../site.css');
+  assert.match(css, /--font-body:\s*"DM Sans",/);
+  assert.match(css, /--font-mono:\s*"JetBrains Mono",/);
+  assert.match(css, /--ocean:\s*#38bdf8;/);
+  assert.match(css, /--ocean-deep:\s*#021330;/);
+  assert.match(css, /--ocean-glow:/);
+  assert.match(css, /backdrop-filter:\s*blur\(14px\)\s*saturate\(140%\)/);
+  assert.match(css, /backdrop-filter:\s*blur\(10px\)/);
+  assert.match(css, /linear-gradient\(135deg,\s*#6e9df8\s+0%,\s*#38bdf8\s+100%\)/);
+  assert.match(css, /linear-gradient\(135deg,\s*#1d4ed8\s+0%,\s*#0369a1\s+100%\)/);
+  assert.match(css, /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/);
+  assert.match(css, /scale\(0\.985\)/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
+
+test('initReveal mengatur stagger 40ms, IntersectionObserver, dan fallback prefers-reduced-motion', () => {
+  const makeRevealNode = (classes, parentNode) => {
+    const cls = new Set(classes);
+    const props = new Map();
+    return {
+      parentNode,
+      dataset: {},
+      style: {
+        setProperty(k, v) { props.set(k, v); },
+        getPropertyValue(k) { return props.get(k) ?? ''; }
+      },
+      classList: {
+        contains: (c) => cls.has(c),
+        add: (c) => cls.add(c)
+      }
+    };
+  };
+
+  const listParent = {};
+  const sectionNode = makeRevealNode(['section'], {});
+  const step1 = makeRevealNode([], listParent);
+  const step2 = makeRevealNode([], listParent);
+  const step3 = makeRevealNode([], listParent);
+  const docClasses = new Set();
+  const observed = [];
+  const unobserved = [];
+  let observerCallback = null;
+
+  class MockObserver {
+    constructor(cb) {
+      observerCallback = cb;
+    }
+    observe(target) {
+      observed.push(target);
+    }
+    unobserve(target) {
+      unobserved.push(target);
+    }
+    disconnect() {}
+  }
+
+  const root = {
+    documentElement: {
+      classList: {
+        add: (c) => docClasses.add(c)
+      }
+    },
+    querySelectorAll() {
+      return [sectionNode, step1, step2, step3];
+    }
+  };
+
+  const win = {
+    IntersectionObserver: MockObserver,
+    matchMedia: () => ({ matches: false })
+  };
+
+  const observer = initReveal(root, win);
+  assert.ok(observer);
+  assert.equal(docClasses.has('has-reveal'), true);
+  assert.equal(observed.length, 4);
+  assert.equal(sectionNode.style.getPropertyValue('--reveal-delay'), '0ms');
+  assert.equal(step1.style.getPropertyValue('--reveal-delay'), '0ms');
+  assert.equal(step2.style.getPropertyValue('--reveal-delay'), '40ms');
+  assert.equal(step3.style.getPropertyValue('--reveal-delay'), '80ms');
+
+  observerCallback([{ isIntersecting: true, target: step2 }], observer);
+  assert.equal(step2.classList.contains('is-revealed'), true);
+  assert.deepEqual(unobserved, [step2]);
+
+  const dynamicRow = makeRevealNode(['artifact-row'], {});
+  const rootWithRow = {
+    querySelectorAll: () => [dynamicRow]
+  };
+  observeRevealElements(rootWithRow, win);
+  assert.equal(observed.includes(dynamicRow), true);
+
+  const reducedNode = makeRevealNode(['section'], {});
+  const reducedDocClasses = new Set();
+  const reducedRoot = {
+    documentElement: { classList: { add: (c) => reducedDocClasses.add(c) } },
+    querySelectorAll: () => [reducedNode]
+  };
+  const reducedWin = {
+    IntersectionObserver: MockObserver,
+    matchMedia: () => ({ matches: true })
+  };
+  assert.equal(initReveal(reducedRoot, reducedWin), null);
+  assert.equal(reducedDocClasses.has('has-reveal'), false);
+  assert.equal(reducedNode.classList.contains('is-revealed'), true);
+});
+
