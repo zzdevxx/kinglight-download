@@ -1,5 +1,5 @@
 # Entity Relationship Diagram
-Status: DRAFT PERENCANAAN.
+Status: AKTIF (v0.2.0, model konseptual portal statis HTML/CSS/JS).
 
 Ini model konseptual. Tidak ada basis data, tabel SQL, migrasi, atau baris data yang dibuat repositori ini. Metadata portal berupa berkas statis.
 
@@ -40,12 +40,12 @@ Salinan metadata statis yang dipakai portal, dibuat hanya dari rilis terverifika
 | `artifacts` | Kosong saat `unreleased`. |
 
 ### Page
-| Halaman | Tujuan |
-|---|---|
-| `/` | Status dan tautan bila tersedia. |
-| `/privacy` | Data lokal dan batas log hosting. |
-| `/terms` | Ketentuan portal dan unduhan. |
-| `/data-deletion` | Penghapusan data lokal di perangkat pengguna. |
+| Halaman | Berkas statis | Tujuan |
+|---|---|---|
+| `/` | `index.html` | Status dan tautan bila tersedia. |
+| `/privacy` | `privacy.html` | Data lokal dan batas log hosting. |
+| `/terms` | `terms.html` | Ketentuan portal dan unduhan. |
+| `/data-deletion` | `data-deletion.html` | Penghapusan data lokal di perangkat pengguna. |
 
 ## Relasi
 ```text

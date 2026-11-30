@@ -4,7 +4,7 @@ Status: portal v0.2.0 dipublikasikan di GitHub Pages pada 2026-11-26. Snapshot l
 
 Portal `kinglight-download` adalah situs statis tanpa build step, dependensi npm, akun, basis data, server aplikasi, analitik, atau AI. Browser memuat HTML, CSS, JavaScript, lalu membaca `release.json` dari direktori yang sama.
 
-Tautan: https://github.com/zzdevxx/kinglight-download dan https://github.com/zzdevxx/kinglight
+Tautan: https://zzdree.my.id/kinglight/ (kanonik), https://github.com/zzdevxx/kinglight-download, dan https://github.com/zzdevxx/kinglight
 
 ## Menjalankan dan menguji
 
@@ -21,13 +21,13 @@ Tautan CSS dan JavaScript memakai `?design=remake` sebagai cache key stabil. Que
 
 | Berkas | Peran |
 |---|---|
-| `index.html` | Halaman utama, screenshot, status rilis, hero CTA, alur kerja, persyaratan, sumber. |
-| `site.css` | Token warna, font display lokal, layout responsif, lima state kontrol, `[hidden]`, reduced motion. |
+| `index.html` | Halaman utama, canonical `zzdree.my.id/kinglight/`, screenshot `1440x810`, status rilis, hero CTA, alur kerja, persyaratan, sumber, tautan hub, dan footer ekosistem. |
+| `site.css` | Token konsol biru gelap (`#040814`, `#091b56`, `#6e9df8`), radius `6 px` panel/bingkai dan `3 px` kontrol, font display lokal, layout responsif, lima state kontrol, `[hidden]`, reduced motion. |
 | `site.js` | Validator snapshot, pemilih artefak, hero CTA, render status, copy hash, fallback screenshot. |
 | `privacy.html` | Data portal, data lokal, dan batas log hosting. |
 | `terms.html` | Ketentuan portal dan tautan unduhan. |
 | `data-deletion.html` | Penghapusan konfigurasi lokal oleh pengguna. |
-| `favicon.svg` | Tanda tipografi KL dengan palet baru. |
+| `favicon.svg` | Tanda tipografi KL konsol biru gelap (`#06123c`, `#091b56`, `#4d70c9`, `#f1f5ff`, `#6e9df8`). |
 | `release.json` | Snapshot rilis. Sumber versi tetap berada di Kinglight. |
 | `assets/simulator.webp` | Screenshot 1440x810 dari executable portable v0.2.0 yang dijalankan. |
 | `assets/fonts/BarlowCondensed-Bold.ttf` | Font display self-hosted dari Google Fonts. |
@@ -66,15 +66,16 @@ Copy SHA-256 memakai Clipboard API dengan fallback textarea. Status "Menyalin ha
 
 Halaman menampilkan screenshot asli `assets/simulator.webp` dengan rasio 16:9, diambil dari executable portable v0.2.0 yang dijalankan. Jika gambar gagal dimuat, `initScreenshot` menampilkan `Pratinjau belum dapat ditampilkan. Coba muat ulang halaman.`. Aturan `[hidden]` global mencegah gambar rusak dan fallback tampil bersamaan. Screenshot bukan hasil generasi gambar atau salinan video.
 
-Bingkai screenshot hanya memakai border 1 px, radius 4 px, dan bayangan lembut. Tidak ada `console-frame-top`, rel samping, tanda grooves, `512`, `DMX`, atau kontrol aplikasi palsu. Detail yang ditampilkan sebagai fakta: Windows x64 dari artefak, WebView2 Runtime, dan Art-Net opsional untuk lampu fisik.
+Bingkai screenshot hanya memakai border `1 px` (`--line-strong`), radius `6 px`, dan bayangan gelap (`0 18px 42px rgba(2, 6, 20, 0.72)`). Tidak ada `console-frame-top`, rel samping, tanda grooves, `512`, `DMX`, atau kontrol aplikasi palsu. Detail yang ditampilkan sebagai fakta: Windows x64 dari artefak, WebView2 Runtime, dan Art-Net opsional untuk lampu fisik.
 
 Font display Barlow Condensed Bold dimuat dari `assets/fonts/BarlowCondensed-Bold.ttf` melalui `@font-face` di `site.css`. Lisensi `OFL.txt` disertakan. Judul produk memakai `letter-spacing: -0.04em`. Tidak ada permintaan font ke pihak ketiga.
 
 ## Desain dan aksesibilitas
 
-- Satu tema terang, off-white dingin, tinta hitam, satu aksen vermilion, dan border screenshot tajam.
+- Tema konsol biru gelap (`--bg: #040814`, `--console: #091b56`, `--console-deep: #06123c`, `--accent: #6e9df8`, `--ink: #f1f5ff`, `--amber: #f0c35a`), selaras dengan mixer King Kong 256A dan aplikasi desktop Kinglight.
+- Radius panel dan bingkai `6 px`, radius kontrol `3 px`.
 - Angka memakai `tabular-nums`.
-- Semua kontrol minimal 44 px, tombol primer 48 px, focus ring 3 px, active `scale(0.98)`, disabled opacity `0.5`.
+- Semua kontrol minimal 44 px, tombol primer 48 px, focus ring `2 px` (`--amber`), active `scale(0.98)`, disabled opacity `0.5`.
 - `prefers-reduced-motion` mematikan transisi dan transform saat menekan.
 - Satu `h1`, urutan heading tanpa lompatan, skip link, landmark semantic, `alt` gambar, dan `aria-live` pada status.
 - Suffix ", membuka tab baru" hanya untuk pembaca layar.
@@ -95,7 +96,7 @@ Baca [docs/RELEASE-CONTRACT.md](docs/RELEASE-CONTRACT.md). Ringkasan:
 
 ## Publish
 
-Rilis v0.2.0 telah mengikuti urutan tersebut. `node --test` lulus 27 tes. Browser lokal dan live memverifikasi render responsif pada enam lebar, screenshot 1440x810, link installer dan portable, kontrol salin SHA-256, serta console tanpa error. `scripts/verify-portal.mjs` lulus sembilan pemeriksaan terhadap halaman, snapshot, ukuran, dan hash dua aset.
+Rilis v0.2.0 telah mengikuti urutan tersebut. `node --test` lulus 31 tes dan `check-anti-slop.js --strict` lulus 0 error/warning. Browser lokal dan live pada v0.2.0 memverifikasi render responsif pada enam lebar, screenshot 1440x810, link installer dan portable, kontrol salin SHA-256, serta console tanpa error. `scripts/verify-portal.mjs` lulus sembilan pemeriksaan terhadap halaman, snapshot, ukuran, dan hash dua aset.
 
 Commit portal dan source tersinkron di `origin`, `codeberg`, dan `github`. GitHub Pages memuat snapshot `v0.2.0`.
 

@@ -117,10 +117,67 @@ function section(html, id, nextId) {
   return html.slice(start, end);
 }
 
+function portalNode(tagName = '') {
+  const children = [];
+  return {
+    tagName: tagName.toUpperCase(),
+    children,
+    dataset: {},
+    attributes: new Map(),
+    className: '',
+    textContent: '',
+    href: '',
+    get firstChild() {
+      return children[0] ?? null;
+    },
+    append(...nodes) {
+      children.push(...nodes);
+    },
+    removeChild(node) {
+      const index = children.indexOf(node);
+      assert.notEqual(index, -1);
+      children.splice(index, 1);
+      return node;
+    },
+    setAttribute(name, value) {
+      this.attributes.set(name, String(value));
+    },
+    removeAttribute(name) {
+      this.attributes.delete(name);
+    }
+  };
+}
+
+function portalDom() {
+  const selectors = [
+    '#release',
+    '#release-title',
+    '#release-detail',
+    '#release-content',
+    '#hero-actions',
+    '#release-badge',
+    '#hero-status'
+  ];
+  const nodes = new Map(selectors.map((selector) => [selector, portalNode()]));
+  return {
+    root: {
+      querySelector(selector) {
+        return nodes.get(selector) ?? null;
+      }
+    },
+    nodes,
+    document: {
+      createElement(tagName) {
+        return portalNode(tagName);
+      }
+    }
+  };
+}
+
 test('release.json adalah snapshot yang valid menurut kontrak', () => {
   const parsed = JSON.parse(read('../release.json'));
   const result = validateReleaseSnapshot(parsed);
-  assert.equal(result.ok, true, result.error?.message);
+  assert.equal(result.ok, true, result.reason);
   assert.equal(parsed.schemaVersion, SCHEMA_VERSION);
   assert.ok(parsed.status === STATUS_UNRELEASED || parsed.status === STATUS_AVAILABLE);
   assert.ok(Array.isArray(parsed.artifacts));
@@ -137,6 +194,40 @@ test('.nojekyll hadir dan kosong', () => {
 test('site.js dapat diimpor di Node tanpa DOM', () => {
   assert.equal(typeof globalThis.document, 'undefined');
   assert.equal(typeof initPortal, 'function');
+});
+
+test('initPortal menampilkan state invalid tanpa tautan unduhan', async () => {
+  const dom = portalDom();
+  const previousDocument = globalThis.document;
+  const previousFetch = globalThis.fetch;
+  globalThis.document = dom.document;
+  globalThis.fetch = async () => ({
+    ok: true,
+    async json() {
+      return { schemaVersion: 1, status: STATUS_AVAILABLE, artifacts: [] };
+    }
+  });
+
+  try {
+    await initPortal(dom.root);
+  } finally {
+    if (previousDocument === undefined) {
+      delete globalThis.document;
+    } else {
+      globalThis.document = previousDocument;
+    }
+    globalThis.fetch = previousFetch;
+  }
+
+  assert.equal(dom.nodes.get('#release').dataset.state, 'invalid');
+  assert.equal(dom.nodes.get('#release-badge').textContent, 'Tidak valid');
+  assert.equal(dom.nodes.get('#release-title').textContent, 'Data rilis tidak valid');
+  assert.equal(dom.nodes.get('#hero-status').textContent, 'Data rilis tidak valid.');
+  assert.equal(dom.nodes.get('#hero-status').dataset.tone, 'error');
+  assert.equal(dom.nodes.get('#hero-actions').children.length, 1);
+  assert.equal(dom.nodes.get('#hero-actions').children[0].href, '#download');
+  assert.equal(dom.nodes.get('#release-content').children.length, 1);
+  assert.equal(dom.nodes.get('#release-content').children[0].tagName, 'P');
 });
 
 test('beranda memuat region status dan pembaca snapshot', () => {
@@ -494,5 +585,53 @@ test('tiga hukum privasi tersedia dan memakai chroma yang sama', () => {
     assert.match(html, /id="main"/, page);
     assert.match(html, /class="[^"]*\blegal-main\b/, page);
     assert.match(html, /class="site-footer"/, page);
+  }
+});
+
+test('semua halaman memakai skema warna dark blue konsol dan kontrak lima keadaan', () => {
+  for (const page of PAGES) {
+    const html = read(page);
+    assert.match(html, /<meta name="color-scheme" content="dark">/, page);
+  }
+  const css = read('../site.css');
+  assert.match(css, /color-scheme:\s*dark;/);
+  assert.match(css, /--bg:\s*#040814;/);
+  assert.match(css, /--console:\s*#091b56;/);
+  assert.match(css, /--accent:\s*#6e9df8;/);
+  assert.match(css, /--ink:\s*#f1f5ff;/);
+  assert.match(css, /font-variant-numeric:\s*tabular-nums;/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /\.btn:hover/);
+  assert.match(css, /\.btn:active/);
+  assert.match(css, /\.btn:disabled/);
+
+  const svg = read('../favicon.svg');
+  assert.match(svg, /#06123c/);
+  assert.match(svg, /#091b56/);
+  assert.match(svg, /#6e9df8/);
+});
+
+test('beranda memuat canonical URL zzdree dan dimensi screenshot 1440x810', () => {
+  const html = read('../index.html');
+  assert.match(html, /<link rel="canonical" href="https:\/\/zzdree\.my\.id\/kinglight\/">/);
+  const imgTag = html.match(/<img[\s\S]*?id="simulator-screenshot"[\s\S]*?>/)?.[0] ?? '';
+  assert.match(imgTag, /\bwidth="1440"/);
+  assert.match(imgTag, /\bheight="810"/);
+  assert.doesNotMatch(html, /\bbtn-quiet\b/);
+  assert.doesNotMatch(read('../site.js'), /\bbtn-quiet\b/);
+});
+
+test('semua halaman memuat tautan hub header dan lintas ekosistem zzdree di footer', () => {
+  for (const page of PAGES) {
+    const html = read(page);
+    const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+    const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
+    assert.match(header, /href="https:\/\/zzdree\.my\.id\/home"/, `${page} header`);
+    assert.match(footer, /href="https:\/\/zzdree\.my\.id\/home"/, `${page} footer home`);
+    assert.match(footer, /href="https:\/\/zzdree\.my\.id\/banklycs\/"/, `${page} footer banklycs`);
+    assert.match(footer, /href="https:\/\/zzdree\.my\.id\/zzluxora\/"/, `${page} footer zzluxora`);
+    assert.match(footer, /href="\.\/privacy\.html"/, `${page} footer privacy`);
+    assert.match(footer, /href="\.\/terms\.html"/, `${page} footer terms`);
+    assert.match(footer, /href="\.\/data-deletion\.html"/, `${page} footer data-deletion`);
   }
 });

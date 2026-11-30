@@ -6,7 +6,8 @@ Portal statis untuk halaman unduhan Kinglight. Halaman utama menampilkan tangkap
 
 Tautan kanonik:
 
-- Portal live: https://zzdevxx.github.io/kinglight-download/
+- Portal kanonik: https://zzdree.my.id/kinglight/
+- Portal GitHub Pages: https://zzdevxx.github.io/kinglight-download/
 - Sumber portal: https://github.com/zzdevxx/kinglight-download
 - Desktop: https://github.com/zzdevxx/kinglight
 
@@ -23,10 +24,10 @@ Buka `http://127.0.0.1:4174/`. Port 4174 dipakai agar tidak bentrok dengan layan
 
 ## Struktur
 
-- `index.html`: halaman utama dengan hero asimetris, screenshot, unduhan, alur kerja, persyaratan, dan sumber.
-- `site.css`: token terang, font display lokal, kontrol, status, tata letak responsif 320 px sampai 1920 px, dan reduced motion.
+- `index.html`: halaman utama dengan canonical URL `https://zzdree.my.id/kinglight/`, hero asimetris, screenshot `1440x810`, unduhan, alur kerja, persyaratan, sumber, tautan hub `zzdree.my.id/home`, dan footer lintas ekosistem.
+- `site.css`: tema konsol biru gelap (`#040814` kanvas panggung, `#091b56` / `#06123c` panel konsol, `#6e9df8` aksen, `#f0c35a` fokus amber `2 px`), radius `6 px` untuk panel dan bingkai serta `3 px` untuk kontrol, font display lokal, lima state kontrol, tata letak responsif 320 px sampai 1920 px, dan reduced motion.
 - `site.js`: validator kontrak rilis, pemilih artefak, render status, hero CTA, copy hash, dan fallback screenshot.
-- `privacy.html`, `terms.html`, `data-deletion.html`: hukum dan batas data lokal dengan chroma yang sama.
+- `privacy.html`, `terms.html`, `data-deletion.html`: hukum dan batas data lokal dengan tema konsol biru gelap, navigasi hub, dan footer lintas ekosistem yang sama.
 - `release.json`: snapshot v0.2.0 yang dibuat setelah ukuran dan hash aset GitHub Release diverifikasi.
 - `assets/simulator.webp`: screenshot 1440x810 dari executable portable v0.2.0 yang benar-benar dijalankan.
 - `assets/fonts/`: Barlow Condensed Bold dari Google Fonts beserta `OFL.txt` dan `SOURCE.md`.
@@ -48,7 +49,7 @@ Tautan CSS dan JavaScript memakai `?design=remake` sebagai cache key stabil. Ini
 
 `index.html` merujuk screenshot asli 1440x810 di `assets/simulator.webp`, diambil dari aplikasi portable yang dijalankan. Bila gambar gagal dimuat, halaman menampilkan `Pratinjau belum dapat ditampilkan. Coba muat ulang halaman.`. Aturan `[hidden]` global memastikan gambar rusak dan fallback tidak tampil bersamaan.
 
-Tidak ada gambar yang dihasilkan, video yang disalin, logo baru, antarmuka konsol tiruan, atau tangkapan layar tiruan dari sesi ini. Bingkai screenshot memakai border tajam dan bayangan lembut.
+Tidak ada gambar yang dihasilkan, video yang disalin, logo baru, antarmuka konsol tiruan, atau tangkapan layar tiruan dari sesi ini. Bingkai screenshot memakai border `1 px` (`--line-strong`), radius `6 px`, dan bayangan gelap.
 
 Font display disimpan lokal. Tidak ada permintaan font ke pihak ketiga saat halaman dibuka. Lisensi font berada di `assets/fonts/OFL.txt`.
 
@@ -65,6 +66,6 @@ node --test
 git status --short --branch
 ```
 
-Hasil lokal terakhir: 27 pengujian lulus, 0 gagal. Render browser pada 320, 375, 768, 1024, 1440, dan 1920 px tidak menunjukkan overflow horizontal; kontrol terkecil 44 px. Uji state gambar sukses dan gagal menunjukkan hanya satu visual yang tampil. Console browser tidak memuat error setelah rute asli dan fixture disiapkan.
+Hasil lokal terakhir: 31 pengujian `node --test` lulus, 0 gagal, serta pemeriksaan `check-anti-slop.js --strict` lulus (0 error, 0 warning). Render browser sebelumnya pada 320, 375, 768, 1024, 1440, dan 1920 px tidak menunjukkan overflow horizontal; kontrol terkecil 44 px. Uji state gambar sukses dan gagal menunjukkan hanya satu visual yang tampil. Console browser tidak memuat error setelah rute asli dan fixture disiapkan.
 
 Rilis aplikasi v0.2.0 tersedia di GitHub dan portal live di GitHub Pages. `node ../kinglight/scripts/verify-portal.mjs` memeriksa halaman, snapshot, ukuran, dan hash aset.

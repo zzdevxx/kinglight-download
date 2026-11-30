@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="dark">
   <title>Kinglight - Simulator konsol lighting dan Art-Net</title>
   <meta name="description" content="Simulator konsol lighting untuk merancang beam dan Shape, lalu mengirim Art-Net ke fixture. Unduh Kinglight untuk Windows.">
+  <link rel="canonical" href="https://zzdree.my.id/kinglight/">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css?design=remake">
   <script type="module" src="./site.js?design=remake"></script>
@@ -24,6 +25,7 @@
         <a href="#walkthrough">Cara pakai</a>
         <a href="#requirements">Persyaratan</a>
         <a href="./privacy.html">Privasi</a>
+        <a class="nav-hub" href="https://zzdree.my.id/home" target="_blank" rel="noopener noreferrer">Hub zzdree<span class="sr-only">, membuka tab baru</span></a>
       </nav>
     </div>
   </header>
@@ -36,7 +38,7 @@
         <p class="hero-lede">Latih show lighting lewat konsol virtual. Lihat gerakan beam sebelum mengirim Art-Net.</p>
         <p id="hero-status" class="status-line" role="status" aria-live="polite">Menyiapkan unduhan.</p>
         <div id="hero-actions" class="hero-actions">
-          <a class="btn btn-quiet" href="#download">Lihat status rilis</a>
+          <a class="btn btn--quiet" href="#download">Lihat status rilis</a>
         </div>
       </div>
 
@@ -46,8 +48,8 @@
             id="simulator-screenshot"
             src="./assets/simulator.webp"
             alt="Tampilan simulator Kinglight dengan pratinjau beam dan panel pengaturan."
-            width="1280"
-            height="720"
+            width="1440"
+            height="810"
             fetchpriority="high"
             decoding="async"
             hidden
@@ -156,11 +158,18 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <p>Kinglight. Simulator konsol lighting untuk panggung dan studio.</p>
-      <nav aria-label="Navigasi bawah">
-        <a href="./privacy.html">Privasi</a>
-        <a href="./terms.html">Ketentuan</a>
-        <a href="./data-deletion.html">Hapus data</a>
-      </nav>
+      <div class="footer-links">
+        <nav aria-label="Navigasi bawah">
+          <a href="./privacy.html">Privasi</a>
+          <a href="./terms.html">Ketentuan</a>
+          <a href="./data-deletion.html">Hapus data</a>
+        </nav>
+        <nav class="footer-ecosystem" aria-label="Ekosistem zzdree">
+          <a href="https://zzdree.my.id/home" target="_blank" rel="noopener noreferrer">Hub zzdree<span class="sr-only">, membuka tab baru</span></a>
+          <a href="https://zzdree.my.id/banklycs/" target="_blank" rel="noopener noreferrer">Banklycs<span class="sr-only">, membuka tab baru</span></a>
+          <a href="https://zzdree.my.id/zzluxora/" target="_blank" rel="noopener noreferrer">ZZLUXORA<span class="sr-only">, membuka tab baru</span></a>
+        </nav>
+      </div>
     </div>
   </footer>
 </body>

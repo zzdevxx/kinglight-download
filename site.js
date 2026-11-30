@@ -490,7 +490,7 @@ export async function initPortal(root = globalThis.document) {
     const heroActions = root.querySelector('#hero-actions');
     if (heroActions) {
       clear(heroActions);
-      const statusLink = element('a', 'btn btn-quiet', 'Lihat status rilis');
+      const statusLink = element('a', 'btn btn--quiet', 'Lihat status rilis');
       statusLink.href = '#download';
       heroActions.append(statusLink);
     }
@@ -533,8 +533,7 @@ export async function initPortal(root = globalThis.document) {
     const result = validateReleaseSnapshot(snapshot);
 
     if (!result.ok) {
-      setState('error', 'Data rilis tidak valid', result.reason);
-      panel.dataset.state = 'invalid';
+      setState('invalid', 'Data rilis tidak valid', result.reason);
       addParagraph(content, 'Belum ada tautan unduhan yang bisa ditampilkan.', 'muted');
       return;
     }
