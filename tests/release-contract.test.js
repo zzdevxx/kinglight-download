@@ -621,15 +621,28 @@ test('beranda memuat canonical URL zzdree dan dimensi screenshot 1440x810', () =
   assert.doesNotMatch(read('../site.js'), /\bbtn-quiet\b/);
 });
 
-test('semua halaman memuat tautan hub header dan lintas ekosistem zzdree di footer', () => {
+test('semua halaman memuat tautan hub header, canonical URL, dan lintas ekosistem zzdree di footer', () => {
+  const canonicals = new Map([
+    ['../index.html', 'https://zzdree.my.id/kinglight/'],
+    ['../privacy.html', 'https://zzdree.my.id/kinglight/privacy.html'],
+    ['../terms.html', 'https://zzdree.my.id/kinglight/terms.html'],
+    ['../data-deletion.html', 'https://zzdree.my.id/kinglight/data-deletion.html']
+  ]);
+
   for (const page of PAGES) {
     const html = read(page);
+    const canonical = canonicals.get(page);
+    assert.ok(canonical, page);
+    assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`), `${page} canonical`);
+
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
+    const ecosystem = footer.match(/<nav class="footer-ecosystem"[\s\S]*?<\/nav>/)?.[0] ?? '';
     assert.match(header, /href="https:\/\/zzdree\.my\.id\/home"/, `${page} header`);
-    assert.match(footer, /href="https:\/\/zzdree\.my\.id\/home"/, `${page} footer home`);
-    assert.match(footer, /href="https:\/\/zzdree\.my\.id\/banklycs\/"/, `${page} footer banklycs`);
-    assert.match(footer, /href="https:\/\/zzdree\.my\.id\/zzluxora\/"/, `${page} footer zzluxora`);
+    assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/home"/, `${page} footer home`);
+    assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/banklycs\/"/, `${page} footer banklycs`);
+    assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/zzluxora\/"/, `${page} footer zzluxora`);
+    assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/in26\/"/, `${page} footer in26`);
     assert.match(footer, /href="\.\/privacy\.html"/, `${page} footer privacy`);
     assert.match(footer, /href="\.\/terms\.html"/, `${page} footer terms`);
     assert.match(footer, /href="\.\/data-deletion\.html"/, `${page} footer data-deletion`);
