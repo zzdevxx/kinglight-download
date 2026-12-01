@@ -1,5 +1,11 @@
 # kinglight-download
 
+[![Live](https://img.shields.io/badge/live-zzdree.my.id%2Fkinglight-FF6200?style=flat-square)](https://zzdree.my.id/kinglight/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-live-181717?style=flat-square&logo=github)](https://zzdevxx.github.io/kinglight-download/)
+[![Version](https://img.shields.io/badge/release-v0.2.0-16a34a?style=flat-square)](https://github.com/zzdevxx/kinglight/releases/latest)
+[![Tests](https://img.shields.io/badge/node_--test-31_passing-brightgreen?style=flat-square&logo=nodedotjs&logoColor=white)](tests/release-contract.test.js)
+[![License](https://img.shields.io/badge/license-MIT-success?style=flat-square)](LICENSE)
+
 Status: portal v0.2.0 live di GitHub Pages. Snapshot dan tautan aset cocok dengan rilis GitHub yang terverifikasi.
 
 Portal statis untuk halaman unduhan Kinglight. Halaman utama menampilkan tangkapan layar simulator, tombol unduhan dari metadata rilis, rincian dan SHA-256 yang dapat disalin, alur kerja, persyaratan, serta tautan ke sumber resmi. Tiga halaman pendukung tersedia untuk privasi, ketentuan, dan penghapusan data lokal.
