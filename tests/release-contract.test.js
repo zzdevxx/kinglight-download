@@ -231,9 +231,9 @@ test('initPortal menampilkan state invalid tanpa tautan unduhan', async () => {
   }
 
   assert.equal(dom.nodes.get('#release').dataset.state, 'invalid');
-  assert.equal(dom.nodes.get('#release-badge').textContent, 'Tidak valid');
-  assert.equal(dom.nodes.get('#release-title').textContent, 'Data rilis tidak valid');
-  assert.equal(dom.nodes.get('#hero-status').textContent, 'Data rilis tidak valid.');
+  assert.equal(dom.nodes.get('#release-badge').textContent, 'Invalid');
+  assert.equal(dom.nodes.get('#release-title').textContent, 'Release data is invalid');
+  assert.equal(dom.nodes.get('#hero-status').textContent, 'Release data is invalid.');
   assert.equal(dom.nodes.get('#hero-status').dataset.tone, 'error');
   assert.equal(dom.nodes.get('#hero-actions').children.length, 1);
   assert.equal(dom.nodes.get('#hero-actions').children[0].href, '#download');
@@ -447,9 +447,9 @@ test('field artefak wajib bertipe dan berukuran sesuai kontrak', () => {
 test('pembantu format menghasilkan teks yang stabil', () => {
   assert.equal(formatBytes(0), '0 B');
   assert.equal(formatBytes(1023), '1023 B');
-  assert.equal(formatBytes(1024), '1,0 KB');
-  assert.equal(formatBytes(1536), '1,5 KB');
-  assert.equal(formatBytes(1048576), '1,0 MB');
+  assert.equal(formatBytes(1024), '1.0 KB');
+  assert.equal(formatBytes(1536), '1.5 KB');
+  assert.equal(formatBytes(1048576), '1.0 MB');
   assert.equal(formatBytes(-1), '');
   assert.equal(shortCommit(TEST_COMMIT), 'abcdef0');
   assert.equal(formatPublishedAt('1970-01-01T00:00:00Z'), '1970-01-01 00:00 UTC');
@@ -477,7 +477,7 @@ test('beranda memakai screenshot asli, hidden global, dan fallback yang jujur', 
   assert.match(imgTag, /src="\.\/assets\/simulator\.webp"/);
   assert.match(imgTag, /\bhidden\b/);
   assert.match(html, /id="simulator-fallback"/);
-  assert.match(html, /Pratinjau belum dapat ditampilkan\. Coba muat ulang halaman\./);
+  assert.match(html, /Preview could not be displayed\. Try reloading the page\./);
   assert.doesNotMatch(html, /Letakkan berkas|sebelum halaman dipublikasikan/);
   assert.doesNotMatch(html, /onerror\s*=/i);
   assert.match(read('../site.css'), /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/);
@@ -516,31 +516,31 @@ test('hero memakai unduhan tervalidasi dan tidak memasang tautan biner sebelum t
 
   const js = read('../site.js');
   assert.match(js, /renderHeroActions/);
-  assert.match(js, /'Unduh untuk Windows'/);
-  assert.match(js, /'Versi portable'/);
+  assert.match(js, /'Download for Windows'/);
+  assert.match(js, /'Portable build'/);
   assert.match(js, /selection\.installer === selection\.primary/);
   assert.match(js, /primary\.url/);
 });
 
 test('copy beranda fokus pada produk dan alur simulator yang sebenarnya', () => {
   const html = read('../index.html');
-  assert.match(html, /Latih show lighting lewat konsol virtual\. Lihat gerakan beam sebelum mengirim Art-Net\./);
-  assert.match(html, /Jalankan installer, atau ekstrak versi portable lalu buka <code>Kinglight\.exe<\/code>\./);
-  assert.match(html, /Buka unit konsol penuh, pilih Shape, lalu tekan Play Shape\./);
-  assert.match(html, /Atur size, speed, dan spread\. Art-Net opsional untuk lampu fisik\./);
+  assert.match(html, /Rehearse lighting shows on a virtual console\. Preview beam fans and Shapes before sending Art-Net\./);
+  assert.match(html, /Run the installer, or extract the portable archive and launch <code>Kinglight\.exe<\/code>\./);
+  assert.match(html, /Open the full console deck, select a Shape, then press Play Shape\./);
+  assert.match(html, /Adjust size, speed, and spread\. Art-Net output is optional for physical fixtures\./);
 
   const walkthrough = section(html, 'walkthrough', 'requirements');
-  assert.doesNotMatch(walkthrough, /Get-FileHash|UDP 6454|release\.json|site\.js|snapshot|basis data/i);
+  assert.doesNotMatch(walkthrough, /Get-FileHash|UDP 6454|release\.json|site\.js|snapshot|database/i);
   const requirements = section(html, 'requirements', 'sources-title');
   assert.match(requirements, /Microsoft Edge WebView2 Runtime/);
-  assert.match(requirements, /Art-Net opsional untuk lampu fisik/);
-  assert.doesNotMatch(requirements, /UDP 6454|basis data|snapshot|release\.json/i);
+  assert.match(requirements, /Optional Art-Net for physical lighting nodes/);
+  assert.doesNotMatch(requirements, /UDP 6454|database|snapshot|release\.json/i);
 });
 
 test('pemeriksaan checksum hanya berada di rincian rilis', () => {
   const walkthrough = section(read('../index.html'), 'walkthrough', 'requirements');
   assert.doesNotMatch(walkthrough, /Get-FileHash/);
-  assert.match(read('../site.js'), /Get-FileHash nama-berkas -Algorithm SHA256/);
+  assert.match(read('../site.js'), /Get-FileHash filename -Algorithm SHA256/);
 });
 
 test('rincian rilis dan hash berada di dalam details yang tertutup', () => {
@@ -549,8 +549,8 @@ test('rincian rilis dan hash berada di dalam details yang tertutup', () => {
   assert.doesNotMatch(html, /<details[^>]*open/i);
   const js = read('../site.js');
   assert.match(js, /element\('details', 'details'\)/);
-  assert.match(js, /Rincian rilis dan SHA-256/);
-  assert.match(js, /Salin SHA-256/);
+  assert.match(js, /Release details and SHA-256/);
+  assert.match(js, /Copy SHA-256/);
 });
 
 test('bingkai screenshot tidak memakai perangkat keras tiruan', () => {
@@ -584,14 +584,14 @@ test('suffix tab baru hanya untuk tautan eksternal luar zzdree, sementara tombol
       }
       assert.match(anchor, /target="_blank"/, `${page}: ${anchor}`);
       assert.match(anchor, /rel="noopener noreferrer"/, `${page}: ${anchor}`);
-      assert.match(anchor, /<span class="sr-only">, membuka tab baru<\/span>/, `${page}: ${anchor}`);
+      assert.match(anchor, /<span class="sr-only">, opens in new tab<\/span>/, `${page}: ${anchor}`);
       const visible = anchor.replace(/<span class="sr-only">[\s\S]*?<\/span>/g, '');
-      assert.doesNotMatch(visible, /tab baru/i, `${page}: ${anchor}`);
+      assert.doesNotMatch(visible, /new tab/i, `${page}: ${anchor}`);
     }
   }
   const js = read('../site.js');
-  assert.match(js, /element\('span', 'sr-only', ', membuka tab baru'\)/);
-  assert.doesNotMatch(js, /Unduh \$\{[^}]+\}, tab baru|Versi portable, tab baru|Buka GitHub Release, tab baru/);
+  assert.match(js, /element\('span', 'sr-only', ', opens in new tab'\)/);
+  assert.doesNotMatch(js, /Download \$\{[^}]+\}, new tab|Portable build, new tab|Open GitHub Release, new tab/);
 });
 
 test('tiga hukum privasi tersedia dan memakai chroma yang sama', () => {
@@ -645,7 +645,7 @@ test('beranda memuat canonical URL zzdree dan dimensi screenshot 1440x810', () =
   assert.doesNotMatch(read('../site.js'), /\bbtn-quiet\b/);
 });
 
-test('semua halaman memuat tautan hub header, canonical URL, dan lintas ekosistem zzdree di footer', () => {
+test('semua halaman memuat lang=en, tautan Home satu-tab, header seragam, canonical URL, dan lintas ekosistem di footer', () => {
   const canonicals = new Map([
     ['../index.html', 'https://zzdree.my.id/kinglight/'],
     ['../privacy.html', 'https://zzdree.my.id/kinglight/privacy.html'],
@@ -655,6 +655,7 @@ test('semua halaman memuat tautan hub header, canonical URL, dan lintas ekosiste
 
   for (const page of PAGES) {
     const html = read(page);
+    assert.match(html, /<html lang="en">/, page);
     const canonical = canonicals.get(page);
     assert.ok(canonical, page);
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`), `${page} canonical`);
@@ -663,6 +664,7 @@ test('semua halaman memuat tautan hub header, canonical URL, dan lintas ekosiste
     const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
     const ecosystem = footer.match(/<nav class="footer-ecosystem"[\s\S]*?<\/nav>/)?.[0] ?? '';
     assert.match(header, /href="https:\/\/zzdree\.my\.id\/home">Home<\/a>/, `${page} header Home`);
+    assert.match(header, /<div class="header-actions">[\s\S]*?Home[\s\S]*?Download[\s\S]*?<\/div>/, `${page} header actions`);
     assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/home">Home<\/a>/, `${page} footer Home`);
     assert.doesNotMatch(html, /Hub \/home|Hub zzdree/, `${page} tidak boleh memakai label Hub lama`);
     assert.match(ecosystem, /href="https:\/\/zzdree\.my\.id\/banklycs\/"/, `${page} footer banklycs`);
@@ -781,7 +783,7 @@ test('initPortal merender Direct download dan Unduh via GitHub dari snapshot ter
   }
 
   assert.equal(dom.nodes.get('#release').dataset.state, 'available');
-  assert.equal(dom.nodes.get('#release-title').textContent, 'Versi 0.3.0');
+  assert.equal(dom.nodes.get('#release-title').textContent, 'Version 0.3.0');
   const heroHrefs = dom.nodes.get('#hero-actions').children.map((node) => node.href);
   assert.ok(heroHrefs.includes('https://github.com/zzdevxx/kinglight/releases/download/v0.3.0/Kinglight_0.3.0_x64-setup.exe'));
   assert.ok(heroHrefs.includes('https://zzdree.my.id/kinglight/download/Kinglight_0.3.0_x64-setup.exe?tag=v0.3.0'));
@@ -791,7 +793,7 @@ test('initPortal merender Direct download dan Unduh via GitHub dari snapshot ter
   assert.ok(actionsNode);
   const actionLabels = actionsNode.children.map((node) => node.children[0]);
   assert.ok(actionLabels.includes('Direct download'));
-  assert.ok(actionLabels.includes('Buka GitHub Release'));
+  assert.ok(actionLabels.includes('Open GitHub Release'));
 });
 
 test('initTheme mengelola class tema, tombol toggle, dan fallback localStorage', () => {

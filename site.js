@@ -110,22 +110,22 @@ export function isIsoTimestamp(value) {
 export function validateArtifact(value, index) {
   const prefix = `artifacts[${index}]`;
   if (!isRecord(value)) {
-    return fail(prefix, `Entri artefak ${index + 1} harus berupa objek.`);
+    return fail(prefix, `Artifact entry ${index + 1} must be an object.`);
   }
 
   for (const field of ['platform', 'arch', 'fileName']) {
     if (!isNonEmptyText(value[field])) {
-      return fail(`${prefix}.${field}`, `Artefak ${index + 1} memerlukan ${field} berupa teks yang tidak kosong.`);
+      return fail(`${prefix}.${field}`, `Artifact ${index + 1} requires non-empty text for ${field}.`);
     }
   }
   if (!isOfficialAssetUrl(value.url)) {
-    return fail(`${prefix}.url`, `URL artefak ${index + 1} harus menuju aset GitHub Release Kinglight.`);
+    return fail(`${prefix}.url`, `Artifact ${index + 1} URL must point to a Kinglight GitHub Release asset.`);
   }
   if (!Number.isSafeInteger(value.sizeBytes) || value.sizeBytes < 0) {
-    return fail(`${prefix}.sizeBytes`, `Ukuran artefak ${index + 1} harus bilangan bulat bukan negatif.`);
+    return fail(`${prefix}.sizeBytes`, `Artifact ${index + 1} size must be a non-negative integer.`);
   }
   if (!isSha256(value.sha256)) {
-    return fail(`${prefix}.sha256`, `SHA-256 artefak ${index + 1} harus 64 karakter heksadesimal.`);
+    return fail(`${prefix}.sha256`, `Artifact ${index + 1} SHA-256 must be 64 hex characters.`);
   }
 
   return pass({
@@ -140,48 +140,48 @@ export function validateArtifact(value, index) {
 
 export function validateReleaseSnapshot(input) {
   if (!isRecord(input)) {
-    return fail('root', 'Snapshot harus berupa objek.');
+    return fail('root', 'Snapshot must be an object.');
   }
   if (input.schemaVersion !== SCHEMA_VERSION) {
-    return fail('schemaVersion', 'schemaVersion harus 1.');
+    return fail('schemaVersion', 'schemaVersion must be 1.');
   }
   if (input.status !== STATUS_UNRELEASED && input.status !== STATUS_AVAILABLE) {
-    return fail('status', 'status harus unreleased atau available.');
+    return fail('status', 'status must be unreleased or available.');
   }
   if (!Array.isArray(input.artifacts)) {
-    return fail('artifacts', 'artifacts harus berupa larik.');
+    return fail('artifacts', 'artifacts must be an array.');
   }
 
   if (input.status === STATUS_UNRELEASED) {
     if (input.artifacts.length > 0) {
-      return fail('unreleased.artifacts', 'Snapshot unreleased tidak boleh memuat artefak.');
+      return fail('unreleased.artifacts', 'Unreleased snapshot must not contain artifacts.');
     }
     const extra = ALL_RELEASE_FIELDS.filter((field) => hasOwn(input, field));
     if (extra.length > 0) {
-      return fail('unreleased.fields', `Snapshot unreleased tidak boleh memuat field ${extra[0]}.`);
+      return fail('unreleased.fields', `Unreleased snapshot must not include field ${extra[0]}.`);
     }
     return pass({ schemaVersion: SCHEMA_VERSION, status: STATUS_UNRELEASED, artifacts: [] });
   }
 
   for (const field of REQUIRED_RELEASE_FIELDS) {
     if (!isNonEmptyText(input[field])) {
-      return fail(field, `Field ${field} wajib berupa teks yang tidak kosong.`);
+      return fail(field, `Field ${field} must be non-empty text.`);
     }
   }
   if (!isFullCommitSha(input.sourceCommit)) {
-    return fail('sourceCommit', 'sourceCommit harus 40 karakter heksadesimal.');
+    return fail('sourceCommit', 'sourceCommit must be 40 hex characters.');
   }
   if (!isIsoTimestamp(input.publishedAt)) {
-    return fail('publishedAt', 'publishedAt harus waktu ISO 8601 yang valid.');
+    return fail('publishedAt', 'publishedAt must be a valid ISO 8601 timestamp.');
   }
   if (!isOfficialReleaseUrl(input.releaseUrl)) {
-    return fail('releaseUrl', 'releaseUrl harus menuju GitHub Release Kinglight.');
+    return fail('releaseUrl', 'releaseUrl must point to a Kinglight GitHub Release.');
   }
   if (hasOwn(input, 'notesUrl') && !isOfficialNotesUrl(input.notesUrl)) {
-    return fail('notesUrl', 'notesUrl harus menuju halaman GitHub Release Kinglight.');
+    return fail('notesUrl', 'notesUrl must point to a Kinglight GitHub Release page.');
   }
   if (input.artifacts.length === 0) {
-    return fail('artifacts', 'Status available memerlukan minimal satu artefak.');
+    return fail('artifacts', 'Available status requires at least one artifact.');
   }
 
   const artifacts = [];
@@ -192,7 +192,7 @@ export function validateReleaseSnapshot(input) {
       return result;
     }
     if (seenUrls.has(result.release.url)) {
-      return fail(`artifacts[${index}].url`, 'URL artefak tidak boleh berulang.');
+      return fail(`artifacts[${index}].url`, 'Artifact URLs must be unique.');
     }
     seenUrls.add(result.release.url);
     artifacts.push(result.release);
@@ -227,7 +227,7 @@ export function formatBytes(bytes) {
     value /= 1024;
     index += 1;
   }
-  return `${value.toFixed(1).replace('.', ',')} ${units[index]}`;
+  return `${value.toFixed(1)} ${units[index]}`;
 }
 
 export function shortCommit(commit) {
@@ -271,7 +271,7 @@ async function copyText(text) {
   try {
     field.select();
     if (!document.execCommand('copy')) {
-      throw new Error('Perintah salin ditolak browser');
+      throw new Error('Copy command was rejected by the browser');
     }
   } finally {
     field.remove();
@@ -316,7 +316,7 @@ function externalLink(label, url, className) {
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.append(label);
-  link.append(element('span', 'sr-only', ', membuka tab baru'));
+  link.append(element('span', 'sr-only', ', opens in new tab'));
   return link;
 }
 
@@ -446,14 +446,14 @@ function renderHeroActions(root, selection, release) {
   }
 
   clear(host);
-  const label = selection.installer === selection.primary ? 'Unduh untuk Windows' : 'Unduh portable';
+  const label = selection.installer === selection.primary ? 'Download for Windows' : 'Download portable';
   host.append(externalLink(label, selection.primary.url, 'btn btn--primary'));
   const directUrl = release?.tag ? directDownloadUrl(release.tag, selection.primary.fileName) : '';
   if (directUrl) {
     host.append(externalLink('Direct download', directUrl, 'btn btn--quiet'));
   }
   if (selection.portable && selection.portable !== selection.primary) {
-    host.append(externalLink('Versi portable', selection.portable.url, 'btn btn--quiet'));
+    host.append(externalLink('Portable build', selection.portable.url, 'btn btn--quiet'));
   }
 }
 
@@ -465,16 +465,16 @@ function actionButton(label, className, handler) {
 }
 
 function renderUnreleased(setState, content) {
-  setState('unreleased', 'Belum ada rilis', 'Belum ada unduhan aktif pada portal ini.');
+  setState('unreleased', 'No release yet', 'No active downloads are published on this portal yet.');
   addParagraph(
     content,
-    'Belum ada unduhan aktif. Lihat sumber aplikasi untuk perkembangan rilis.',
+    'No active downloads are available yet. Check the app repository for release progress.',
     'muted'
   );
 
   const list = element('ul', 'source-list');
   const item = element('li');
-  item.append(externalLink('Sumber dan perkembangan Kinglight', 'https://github.com/zzdevxx/kinglight', 'text-link'));
+  item.append(externalLink('Kinglight source and release progress', 'https://github.com/zzdevxx/kinglight', 'text-link'));
   list.append(item);
   content.append(list);
 }
@@ -487,15 +487,15 @@ function renderArtifact(artifact, release) {
     element('p', 'artifact-file', artifact.fileName)
   );
 
-  const size = element('p', 'artifact-size', `${formatBytes(artifact.sizeBytes)} (${artifact.sizeBytes} byte)`);
+  const size = element('p', 'artifact-size', `${formatBytes(artifact.sizeBytes)} (${artifact.sizeBytes} bytes)`);
   const actions = element('div', 'artifact-actions');
   const directUrl = release?.tag ? directDownloadUrl(release.tag, artifact.fileName) : '';
   if (directUrl) {
     actions.append(externalLink('Direct download', directUrl, 'btn btn--primary'));
   }
-  actions.append(externalLink('Unduh via GitHub', artifact.url, 'btn'));
+  actions.append(externalLink('Download via GitHub', artifact.url, 'btn'));
   if (release?.releaseUrl) {
-    actions.append(externalLink('Buka GitHub Release', release.releaseUrl, 'btn btn--quiet'));
+    actions.append(externalLink('Open GitHub Release', release.releaseUrl, 'btn btn--quiet'));
   }
   item.append(head, size, actions);
   return item;
@@ -506,8 +506,8 @@ function renderArtifactSpec(artifact) {
   block.append(element('h4', '', `${artifact.platform} / ${artifact.arch}`));
 
   const specs = element('dl', 'spec-grid');
-  addTerm(specs, 'Nama berkas', artifact.fileName, true);
-  addTerm(specs, 'Ukuran', `${formatBytes(artifact.sizeBytes)} (${artifact.sizeBytes} byte)`);
+  addTerm(specs, 'Filename', artifact.fileName, true);
+  addTerm(specs, 'Size', `${formatBytes(artifact.sizeBytes)} (${artifact.sizeBytes} bytes)`);
   addTerm(specs, 'SHA-256', artifact.sha256, true);
   block.append(specs);
 
@@ -515,16 +515,16 @@ function renderArtifactSpec(artifact) {
   feedback.setAttribute('role', 'status');
   feedback.setAttribute('aria-live', 'polite');
 
-  const button = actionButton('Salin SHA-256', 'btn', async () => {
+  const button = actionButton('Copy SHA-256', 'btn', async () => {
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
-    feedback.textContent = 'Menyalin hash.';
+    feedback.textContent = 'Copying hash.';
     try {
       await copyText(artifact.sha256);
-      feedback.textContent = 'SHA-256 tersalin.';
+      feedback.textContent = 'SHA-256 copied.';
     } catch (error) {
-      feedback.textContent = 'Gagal menyalin. Pilih teks hash lalu salin manual.';
-      console.error('[kinglight-download] gagal menyalin hash', { message: error.message });
+      feedback.textContent = 'Copy failed. Select the hash text and copy manually.';
+      console.error('[kinglight-download] failed to copy hash', { message: error.message });
     } finally {
       button.removeAttribute('aria-busy');
       button.disabled = false;
@@ -537,14 +537,14 @@ function renderArtifactSpec(artifact) {
 function renderAvailable(setState, content, release, root) {
   const selection = selectDownloadArtifacts(release.artifacts);
   const primary = selection.primary;
-  setState('available', `Versi ${release.version}`, 'Unduhan resmi dari GitHub Release Kinglight.');
+  setState('available', `Version ${release.version}`, 'Official downloads from Kinglight GitHub Releases.');
   renderHeroActions(root, selection, release);
 
   const heroStatus = root.querySelector('#hero-status');
   if (heroStatus) {
     heroStatus.textContent = primary
-      ? `Versi ${release.version} untuk ${primary.platform} ${primary.arch}`
-      : `Versi ${release.version} tersedia`;
+      ? `Version ${release.version} for ${primary.platform} ${primary.arch}`
+      : `Version ${release.version} available`;
   }
   const reqPlatform = root.querySelector('#req-platform');
   if (reqPlatform && primary) {
@@ -569,12 +569,12 @@ function renderAvailable(setState, content, release, root) {
     if (directUrl) {
       actions.append(externalLink('Direct download', directUrl, 'btn btn--primary'));
     }
-    actions.append(externalLink(`Unduh via GitHub (${primary.fileName})`, primary.url, directUrl ? 'btn btn--quiet' : 'btn btn--primary'));
+    actions.append(externalLink(`Download via GitHub (${primary.fileName})`, primary.url, directUrl ? 'btn btn--quiet' : 'btn btn--primary'));
   }
   if (selection.portable && selection.portable !== primary) {
-    actions.append(externalLink('Versi portable', selection.portable.url, 'btn btn--quiet'));
+    actions.append(externalLink('Portable build', selection.portable.url, 'btn btn--quiet'));
   }
-  actions.append(externalLink('Buka GitHub Release', release.releaseUrl, 'btn btn--quiet'));
+  actions.append(externalLink('Open GitHub Release', release.releaseUrl, 'btn btn--quiet'));
   content.append(actions);
 
   const list = element('div', 'artifact-list');
@@ -584,32 +584,32 @@ function renderAvailable(setState, content, release, root) {
   content.append(list);
 
   const details = element('details', 'details');
-  const summaryDetails = element('summary', '', 'Rincian rilis dan SHA-256');
+  const summaryDetails = element('summary', '', 'Release details and SHA-256');
   details.append(summaryDetails);
 
   const body = element('div', 'details-body');
   const meta = element('dl', 'spec-grid');
-  addTerm(meta, 'Versi', release.version, true);
+  addTerm(meta, 'Version', release.version, true);
   addTerm(meta, 'Tag', release.tag);
-  addTerm(meta, 'Kanal', release.channel);
+  addTerm(meta, 'Channel', release.channel);
   if (publishedText) {
-    addTerm(meta, 'Diterbitkan', publishedText, true);
+    addTerm(meta, 'Published', publishedText, true);
   }
   const commitText = shortCommit(release.sourceCommit);
   if (commitText) {
-    addTerm(meta, 'Commit sumber', commitText, true);
+    addTerm(meta, 'Source commit', commitText, true);
   }
   if (release.notesUrl) {
     const notes = element('dd');
-    notes.append(externalLink('Catatan rilis', release.notesUrl, 'text-link'));
-    meta.append(element('dt', '', 'Catatan rilis'), notes);
+    notes.append(externalLink('Release notes', release.notesUrl, 'text-link'));
+    meta.append(element('dt', '', 'Release notes'), notes);
   }
   body.append(meta);
 
   for (const artifact of release.artifacts) {
     body.append(renderArtifactSpec(artifact));
   }
-  addParagraph(body, 'Periksa hash berkas dengan Get-FileHash nama-berkas -Algorithm SHA256 di PowerShell.', 'muted');
+  addParagraph(body, 'Verify the file hash with Get-FileHash filename -Algorithm SHA256 in PowerShell.', 'muted');
   details.append(body);
   content.append(details);
   observeRevealElements(root, globalThis.window);
@@ -655,7 +655,7 @@ export async function initPortal(root = globalThis.document) {
     const heroActions = root.querySelector('#hero-actions');
     if (heroActions) {
       clear(heroActions);
-      const statusLink = element('a', 'btn btn--quiet', 'Lihat status rilis');
+      const statusLink = element('a', 'btn btn--quiet', 'Check release status');
       statusLink.href = '#download';
       heroActions.append(statusLink);
     }
@@ -663,14 +663,14 @@ export async function initPortal(root = globalThis.document) {
     const badge = root.querySelector('#release-badge');
     if (badge) {
       badge.textContent = state === 'available'
-        ? 'Tersedia'
+        ? 'Available'
         : state === 'unreleased'
-          ? 'Belum terbit'
+          ? 'Unreleased'
           : state === 'invalid'
-            ? 'Tidak valid'
+            ? 'Invalid'
             : state === 'error'
-              ? 'Gagal dimuat'
-              : 'Memuat';
+              ? 'Failed'
+              : 'Loading';
     }
 
     const heroStatus = root.querySelector('#hero-status');
@@ -678,16 +678,16 @@ export async function initPortal(root = globalThis.document) {
       const tone = state === 'available' ? 'available' : state === 'error' || state === 'invalid' ? 'error' : 'loading';
       heroStatus.dataset.tone = tone;
       heroStatus.textContent = state === 'unreleased'
-        ? 'Belum ada unduhan aktif.'
+        ? 'No active downloads yet.'
         : state === 'invalid'
-          ? 'Data rilis tidak valid.'
+          ? 'Release data is invalid.'
           : state === 'error'
-            ? 'Data rilis tidak dapat dimuat.'
-            : 'Menyiapkan unduhan.';
+            ? 'Release data could not be loaded.'
+            : 'Preparing downloads.';
     }
   };
 
-  setState('loading', 'Menyiapkan unduhan', 'Mencari rilis yang tersedia.');
+  setState('loading', 'Preparing downloads', 'Checking for an available release.');
 
   try {
     const response = await fetch('./release.json', { cache: 'no-store' });
@@ -698,8 +698,8 @@ export async function initPortal(root = globalThis.document) {
     const result = validateReleaseSnapshot(snapshot);
 
     if (!result.ok) {
-      setState('invalid', 'Data rilis tidak valid', result.reason);
-      addParagraph(content, 'Belum ada tautan unduhan yang bisa ditampilkan.', 'muted');
+      setState('invalid', 'Release data is invalid', result.reason);
+      addParagraph(content, 'No download links can be shown yet.', 'muted');
       return;
     }
 
@@ -715,17 +715,17 @@ export async function initPortal(root = globalThis.document) {
   } catch (error) {
     setState(
       'error',
-      'Data rilis tidak dapat dimuat',
-      'Periksa koneksi lalu muat ulang halaman. Belum ada tautan unduhan yang bisa ditampilkan.'
+      'Release data could not be loaded',
+      'Check your connection and reload the page. No download links can be shown yet.'
     );
-    const retry = actionButton('Muat ulang data rilis', 'btn btn--primary', () => {
+    const retry = actionButton('Reload release data', 'btn btn--primary', () => {
       retry.disabled = true;
       retry.setAttribute('aria-busy', 'true');
-      retry.textContent = 'Memuat ulang data rilis.';
+      retry.textContent = 'Reloading release data.';
       void initPortal(root);
     });
     content.append(retry);
-    console.error('[kinglight-download] gagal membaca release.json', {
+    console.error('[kinglight-download] failed to read release.json', {
       message: error instanceof Error ? error.message : String(error)
     });
   }
@@ -786,8 +786,8 @@ export function applyTheme(theme, root = globalThis.document, storage = globalTh
   if (button) {
     const isLight = resolved === 'light';
     button.setAttribute('aria-pressed', isLight ? 'true' : 'false');
-    button.setAttribute('aria-label', isLight ? 'Ganti ke mode gelap' : 'Ganti ke mode terang');
-    button.setAttribute('title', isLight ? 'Mode gelap' : 'Mode terang');
+    button.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    button.setAttribute('title', isLight ? 'Dark mode' : 'Light mode');
     const icon = button.querySelector?.('.theme-icon');
     const symbol = isLight ? '☾' : '☀';
     if (icon) {
@@ -830,7 +830,7 @@ export function initNav(root = globalThis.document, win = globalThis.window) {
     isOpen = Boolean(next);
     nav.classList.toggle('is-open', isOpen);
     toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    toggle.setAttribute('aria-label', isOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+    toggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
     if (!isOpen && restoreFocus && typeof toggle.focus === 'function') {
       toggle.focus();
     }

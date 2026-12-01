@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>Kinglight - Simulator konsol lighting dan Art-Net</title>
-  <meta name="description" content="Simulator konsol lighting untuk merancang beam dan Shape, lalu mengirim Art-Net ke fixture. Unduh Kinglight untuk Windows.">
+  <title>Kinglight - Stage Lighting Console Simulator &amp; Art-Net</title>
+  <meta name="description" content="Lighting console simulator to design beam fans and Shapes, then output Art-Net to fixtures. Download Kinglight for Windows.">
   <link rel="canonical" href="https://zzdree.my.id/kinglight/">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <script>
@@ -25,34 +25,34 @@
   <script type="module" src="./site.js?design=remake"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+  <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="wordmark" href="./index.html" aria-label="Kinglight, ke beranda">
+      <a class="wordmark" href="./index.html" aria-label="Kinglight, go to home">
         <span class="wordmark-mark" aria-hidden="true">KL</span>
         <span class="wordmark-text">Kinglight</span>
       </a>
-      <nav id="site-nav" class="site-nav" aria-label="Navigasi utama">
-        <a href="#download">Unduh</a>
-        <a href="#walkthrough">Cara pakai</a>
-        <a href="#requirements">Persyaratan</a>
-        <a href="./privacy.html">Privasi</a>
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <a href="#download">Downloads</a>
+        <a href="#walkthrough">Walkthrough</a>
+        <a href="#requirements">Requirements</a>
+        <a href="./privacy.html">Privacy</a>
         <div class="nav-drawer-actions">
           <a class="btn btn--quiet" href="https://zzdree.my.id/home">Home</a>
-          <a class="btn btn--primary" href="#download">Unduh</a>
+          <a class="btn btn--primary" href="#download">Download</a>
         </div>
       </nav>
       <div class="header-right">
         <div class="header-actions">
           <a class="btn btn--quiet btn--header" href="https://zzdree.my.id/home">Home</a>
-          <a class="btn btn--primary btn--header" href="#download">Unduh</a>
+          <a class="btn btn--primary btn--header" href="#download">Download</a>
         </div>
         <div class="header-controls">
-          <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Ganti ke mode terang" aria-pressed="false" title="Mode terang">
+          <button id="theme-toggle" class="icon-btn theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Light mode">
             <span class="theme-icon" aria-hidden="true">&#9728;</span>
           </button>
-          <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Buka menu navigasi">
+          <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation menu">
             <span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span>
             <span class="nav-toggle-label">Menu</span>
           </button>
@@ -64,12 +64,12 @@
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="kicker">Simulator konsol lighting</p>
+        <p class="kicker">Lighting console simulator</p>
         <h1 id="hero-title"><span>King</span><span>light</span></h1>
-        <p class="hero-lede">Latih show lighting lewat konsol virtual. Lihat gerakan beam sebelum mengirim Art-Net.</p>
-        <p id="hero-status" class="status-line" role="status" aria-live="polite">Menyiapkan unduhan.</p>
+        <p class="hero-lede">Rehearse lighting shows on a virtual console. Preview beam fans and Shapes before sending Art-Net.</p>
+        <p id="hero-status" class="status-line" role="status" aria-live="polite">Preparing downloads.</p>
         <div id="hero-actions" class="hero-actions">
-          <a class="btn btn--quiet" href="#download">Lihat status rilis</a>
+          <a class="btn btn--quiet" href="#download">Check release status</a>
         </div>
       </div>
 
@@ -78,67 +78,67 @@
           <img
             id="simulator-screenshot"
             src="./assets/simulator.webp"
-            alt="Tampilan simulator Kinglight dengan pratinjau beam dan panel pengaturan."
+            alt="Kinglight simulator preview showing beam fan output and console controls."
             width="1440"
             height="810"
             fetchpriority="high"
             decoding="async"
             hidden
           >
-          <p id="simulator-fallback" class="visual-fallback">Pratinjau belum dapat ditampilkan. Coba muat ulang halaman.</p>
+          <p id="simulator-fallback" class="visual-fallback">Preview could not be displayed. Try reloading the page.</p>
         </div>
-        <figcaption>Tangkapan layar simulator Kinglight.</figcaption>
+        <figcaption>Kinglight simulator screenshot.</figcaption>
       </figure>
     </section>
 
     <section id="download" class="section download-section" aria-labelledby="download-title">
       <div class="section-heading">
-        <h2 id="download-title">Dapatkan Kinglight.</h2>
-        <p>Pilih installer Windows atau versi portable. Detail rilis dan SHA-256 tersedia di bawah.</p>
+        <h2 id="download-title">Get Kinglight.</h2>
+        <p>Choose the Windows installer or portable archive. Release details and SHA-256 checksums appear below.</p>
       </div>
 
       <section id="release" class="release-panel" data-state="loading" aria-live="polite" aria-busy="true" aria-labelledby="release-title">
         <div class="release-panel-head">
-          <span id="release-badge" class="release-badge">Memuat</span>
-          <h3 id="release-title">Menyiapkan unduhan</h3>
-          <p id="release-detail" class="muted">Mencari rilis yang tersedia.</p>
+          <span id="release-badge" class="release-badge">Loading</span>
+          <h3 id="release-title">Preparing downloads</h3>
+          <p id="release-detail" class="muted">Checking for an available release.</p>
         </div>
         <div id="release-content"></div>
       </section>
 
       <noscript>
         <div class="notice">
-          <h3>JavaScript diperlukan</h3>
-          <p>Aktifkan JavaScript untuk melihat tautan unduhan.</p>
+          <h3>JavaScript required</h3>
+          <p>Enable JavaScript to inspect release metadata and download links.</p>
         </div>
       </noscript>
     </section>
 
     <section id="walkthrough" class="section" aria-labelledby="walkthrough-title">
       <div class="split-heading">
-        <h2 id="walkthrough-title">Tiga langkah sampai beam pertama.</h2>
-        <p>Alur singkat memakai simulator desktop Kinglight.</p>
+        <h2 id="walkthrough-title">Three steps to your first beam.</h2>
+        <p>Quick start flow for the Kinglight desktop simulator.</p>
       </div>
       <ol class="walkthrough-list">
         <li>
           <span class="step-index" aria-hidden="true">1</span>
           <div class="step-body">
-            <h3>Buka simulator</h3>
-            <p>Jalankan installer, atau ekstrak versi portable lalu buka <code>Kinglight.exe</code>.</p>
+            <h3>Open the simulator</h3>
+            <p>Run the installer, or extract the portable archive and launch <code>Kinglight.exe</code>.</p>
           </div>
         </li>
         <li>
           <span class="step-index" aria-hidden="true">2</span>
           <div class="step-body">
-            <h3>Pilih fixture dan Shape</h3>
-            <p>Buka unit konsol penuh, pilih Shape, lalu tekan Play Shape.</p>
+            <h3>Pick fixtures and a Shape</h3>
+            <p>Open the full console deck, select a Shape, then press Play Shape.</p>
           </div>
         </li>
         <li>
           <span class="step-index" aria-hidden="true">3</span>
           <div class="step-body">
-            <h3>Lihat hasilnya</h3>
-            <p>Atur size, speed, dan spread. Art-Net opsional untuk lampu fisik.</p>
+            <h3>Inspect the output</h3>
+            <p>Adjust size, speed, and spread. Art-Net output is optional for physical fixtures.</p>
           </div>
         </li>
       </ol>
@@ -146,62 +146,62 @@
 
     <section id="requirements" class="section requirements-section" aria-labelledby="requirements-title">
       <div class="section-heading">
-        <h2 id="requirements-title">Yang perlu disiapkan.</h2>
-        <p>Kebutuhan dasar untuk menjalankan Kinglight di Windows.</p>
+        <h2 id="requirements-title">System requirements.</h2>
+        <p>Baseline environment for running Kinglight on Windows.</p>
       </div>
       <dl class="requirements-list">
         <div>
-          <dt>Sistem</dt>
-          <dd id="req-platform">Dibaca dari rilis.</dd>
+          <dt>Platform</dt>
+          <dd id="req-platform">Loaded from release.</dd>
         </div>
         <div>
-          <dt>Berkas</dt>
-          <dd id="req-file">Dibaca dari rilis.</dd>
+          <dt>Package</dt>
+          <dd id="req-file">Loaded from release.</dd>
         </div>
         <div>
           <dt>Runtime</dt>
           <dd>Microsoft Edge WebView2 Runtime.</dd>
         </div>
         <div>
-          <dt>Jaringan</dt>
-          <dd>Art-Net opsional untuk lampu fisik.</dd>
+          <dt>Network</dt>
+          <dd>Optional Art-Net for physical lighting nodes.</dd>
         </div>
         <div>
-          <dt>Akun</dt>
-          <dd>Tidak perlu akun.</dd>
+          <dt>Account</dt>
+          <dd>No account required.</dd>
         </div>
       </dl>
     </section>
 
     <section class="section sources-section" aria-labelledby="sources-title">
       <div class="split-heading">
-        <h2 id="sources-title">Sumber Kinglight.</h2>
-        <p>Kode sumber, rilis, dan data rilis.</p>
+        <h2 id="sources-title">Kinglight sources.</h2>
+        <p>Source code, releases, and verified release metadata.</p>
       </div>
       <ul class="source-list">
-        <li><a class="text-link" href="https://github.com/zzdevxx/kinglight/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases Terbaru<span class="sr-only">, membuka tab baru</span></a></li>
-        <li><a class="text-link" href="https://github.com/zzdevxx/kinglight/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Unduh Source Terbaru (ZIP)<span class="sr-only">, membuka tab baru</span></a></li>
-        <li><a class="text-link" href="https://github.com/zzdevxx/kinglight" target="_blank" rel="noopener noreferrer">Sumber aplikasi Kinglight<span class="sr-only">, membuka tab baru</span></a></li>
-        <li><a class="text-link" href="https://github.com/zzdevxx/kinglight-download" target="_blank" rel="noopener noreferrer">Sumber portal Kinglight<span class="sr-only">, membuka tab baru</span></a></li>
-        <li><a class="text-link" href="./release.json">Data rilis</a></li>
+        <li><a class="text-link" href="https://github.com/zzdevxx/kinglight/releases/latest" target="_blank" rel="noopener noreferrer">Latest GitHub Releases<span class="sr-only">, opens in new tab</span></a></li>
+        <li><a class="text-link" href="https://github.com/zzdevxx/kinglight/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer">Download Latest Source (ZIP)<span class="sr-only">, opens in new tab</span></a></li>
+        <li><a class="text-link" href="https://github.com/zzdevxx/kinglight" target="_blank" rel="noopener noreferrer">Kinglight app source<span class="sr-only">, opens in new tab</span></a></li>
+        <li><a class="text-link" href="https://github.com/zzdevxx/kinglight-download" target="_blank" rel="noopener noreferrer">Kinglight portal source<span class="sr-only">, opens in new tab</span></a></li>
+        <li><a class="text-link" href="./release.json">Release data</a></li>
       </ul>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p>Kinglight. Simulator konsol lighting untuk panggung dan studio.</p>
+      <p>Kinglight. Lighting console simulator for stage and studio.</p>
       <div class="footer-links">
-        <nav aria-label="Navigasi bawah">
-          <a href="./privacy.html">Privasi</a>
-          <a href="./terms.html">Ketentuan</a>
-          <a href="./data-deletion.html">Hapus data</a>
+        <nav aria-label="Footer navigation">
+          <a href="./privacy.html">Privacy</a>
+          <a href="./terms.html">Terms</a>
+          <a href="./data-deletion.html">Data deletion</a>
         </nav>
-        <nav class="footer-ecosystem" aria-label="Ekosistem zzdree">
+        <nav class="footer-ecosystem" aria-label="zzdree ecosystem">
           <a href="https://zzdree.my.id/home">Home</a>
-          <a href="https://zzdree.my.id/banklycs/" target="_blank" rel="noopener noreferrer">Banklycs<span class="sr-only">, membuka tab baru</span></a>
-          <a href="https://zzdree.my.id/zzluxora/" target="_blank" rel="noopener noreferrer">ZZLUXORA<span class="sr-only">, membuka tab baru</span></a>
-          <a href="https://zzdree.my.id/in26/" target="_blank" rel="noopener noreferrer">IN26 Master<span class="sr-only">, membuka tab baru</span></a>
+          <a href="https://zzdree.my.id/banklycs/" target="_blank" rel="noopener noreferrer">Banklycs<span class="sr-only">, opens in new tab</span></a>
+          <a href="https://zzdree.my.id/zzluxora/" target="_blank" rel="noopener noreferrer">ZZLUXORA<span class="sr-only">, opens in new tab</span></a>
+          <a href="https://zzdree.my.id/in26/" target="_blank" rel="noopener noreferrer">IN26 Master<span class="sr-only">, opens in new tab</span></a>
         </nav>
       </div>
     </div>
