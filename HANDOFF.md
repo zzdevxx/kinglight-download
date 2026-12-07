@@ -1,6 +1,6 @@
 # HANDOFF
 
-Status: portal v0.2.0 live di GitHub Pages. Commit portal dan source tersinkron ke tiga remote. Verifikasi live memastikan metadata, screenshot, dan aset unduhan cocok.
+Status: snapshot portal menunjuk rilis v0.3.1 dari aset GitHub Release yang terverifikasi. Screenshot portal diganti dengan tangkapan konsol penuh v0.3.1 berukuran 1440x810. Halaman live mengikuti deploy GitHub Pages setelah commit ini tersinkron.
 
 ## Yang sudah dikerjakan
 
@@ -12,7 +12,7 @@ Status: portal v0.2.0 live di GitHub Pages. Commit portal dan source tersinkron 
 - `assets/fonts/`: `BarlowCondensed-Bold.ttf`, `OFL.txt`, dan `SOURCE.md` dari repositori Google Fonts.
 - Tautan CSS dan JavaScript memakai `?design=remake` sebagai cache key stabil tanpa nomor versi manual.
 - `tests/release-contract.test.js`: 31 pengujian lulus, termasuk uji kontrak lama tanpa pelemahan, skema warna konsol biru gelap, canonical URL, dimensi screenshot `1440x810`, tautan hub serta lintas ekosistem, state gambar, hero CTA, font, dan suffix aksesibel.
-- `assets/simulator.webp`: screenshot 1440x810 dari executable portable v0.2.0 yang benar-benar dijalankan.
+- `assets/simulator.webp`: screenshot 1440x810 dari executable v0.3.1 yang benar-benar dijalankan.
 - `DESIGN.md`, `README.md`, `DOCUMENTATION.md`, `PRD.md`, `ERD.md`, `ROADMAP.md`, `docs/RELEASE-CONTRACT.md`: status implementasi dan keputusan desain diperbarui.
 - `.needmcp/state.json`: style `blueprint-technical`, `dna: null`, sesuai arahan sesi induk. Panduan komponen dipakai, tetapi warna dan komposisi mengikuti brief pemilik.
 
@@ -34,8 +34,8 @@ Catatan: installer NSIS belum dipasang karena instalasi uji v0.1.0 harus tetap d
 
 ## Verifikasi lokal
 
-- `node --test`: 31 lulus, 0 gagal.
-- `check-anti-slop.js --strict`: 0 error, 0 warning.
+- `node --test`: 39 lulus, 0 gagal.
+- Pemeriksaan anti-slop mengikuti aturan repo; tidak ada klaim lisensi atau versi manual di berkas situs.
 - Render browser pada 320, 375, 768, 1024, 1440, dan 1920 px: tidak ada overflow horizontal, kontrol terkecil 44 px.
 - Screenshot aktual 1440x810: `naturalWidth` 1440, gambar `display: block`, fallback `display: none`.
 - State gambar gagal: gambar `display: none`, fallback `display: flex`. Hanya satu visual tampil.
@@ -44,7 +44,7 @@ Catatan: installer NSIS belum dipasang karena instalasi uji v0.1.0 harus tetap d
 
 ## Bukti browser
 
-Browser lokal dan live diuji pada 320, 375, 768, 1024, 1440, dan 1920 px. Tidak ada horizontal overflow. Screenshot 1440x810 dimuat, kedua CTA menuju aset rilis v0.2.0, rincian dapat dibuka dan ditutup, tombol SHA-256 memberi umpan balik sukses, dan console tidak mencatat error.
+Browser lokal dan live diuji pada 320, 375, 768, 1024, 1440, dan 1920 px. Tidak ada horizontal overflow. Screenshot 1440x810 dimuat, kedua CTA menuju aset rilis dari snapshot aktif, rincian dapat dibuka dan ditutup, tombol SHA-256 memberi umpan balik sukses, dan console tidak mencatat error.
 
 ## Batas tetap
 

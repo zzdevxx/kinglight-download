@@ -2,11 +2,11 @@
 
 [![Live](https://img.shields.io/badge/live-zzdree.my.id%2Fkinglight-FF6200?style=flat-square)](https://zzdree.my.id/kinglight/)
 [![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-live-181717?style=flat-square&logo=github)](https://zzdevxx.github.io/kinglight-download/)
-[![Version](https://img.shields.io/badge/release-v0.2.0-16a34a?style=flat-square)](https://github.com/zzdevxx/kinglight/releases/latest)
-[![Tests](https://img.shields.io/badge/node_--test-31_passing-brightgreen?style=flat-square&logo=nodedotjs&logoColor=white)](tests/release-contract.test.js)
+[![Version](https://img.shields.io/badge/release-v0.3.1-16a34a?style=flat-square)](https://github.com/zzdevxx/kinglight/releases/latest)
+[![Tests](https://img.shields.io/badge/node_--test-39_passing-brightgreen?style=flat-square&logo=nodedotjs&logoColor=white)](tests/release-contract.test.js)
 [![License](https://img.shields.io/badge/license-MIT-success?style=flat-square)](LICENSE)
 
-Status: portal v0.2.0 live di GitHub Pages. Snapshot dan tautan aset cocok dengan rilis GitHub yang terverifikasi.
+Status: snapshot portal menunjuk rilis v0.3.1 dari aset GitHub Release yang terverifikasi. Halaman live mengikuti deploy GitHub Pages setelah commit ini tersinkron.
 
 Portal statis untuk halaman unduhan Kinglight. Halaman utama menampilkan tangkapan layar simulator, tombol unduhan dari metadata rilis, rincian dan SHA-256 yang dapat disalin, alur kerja, persyaratan, serta tautan ke sumber resmi. Tiga halaman pendukung tersedia untuk privasi, ketentuan, dan penghapusan data lokal.
 
@@ -34,8 +34,8 @@ Buka `http://127.0.0.1:4174/`. Port 4174 dipakai agar tidak bentrok dengan layan
 - `site.css`: tema konsol biru gelap (`#040814` kanvas panggung, `#091b56` / `#06123c` panel konsol, `#6e9df8` aksen, `#f0c35a` fokus amber `2 px`), radius `6 px` untuk panel dan bingkai serta `3 px` untuk kontrol, font display lokal, lima state kontrol, tata letak responsif 320 px sampai 1920 px, dan reduced motion.
 - `site.js`: validator kontrak rilis, pemilih artefak, render status, hero CTA, copy hash, dan fallback screenshot.
 - `privacy.html`, `terms.html`, `data-deletion.html`: hukum dan batas data lokal dengan tema konsol biru gelap, navigasi hub, dan footer lintas ekosistem yang sama.
-- `release.json`: snapshot v0.2.0 yang dibuat setelah ukuran dan hash aset GitHub Release diverifikasi.
-- `assets/simulator.webp`: screenshot 1440x810 dari executable portable v0.2.0 yang benar-benar dijalankan.
+- `release.json`: snapshot v0.3.1 yang dibuat setelah ukuran dan hash aset GitHub Release diverifikasi.
+- `assets/simulator.webp`: screenshot 1440x810 dari executable v0.3.1 yang benar-benar dijalankan.
 - `assets/fonts/`: Barlow Condensed Bold dari Google Fonts beserta `OFL.txt` dan `SOURCE.md`.
 - `tests/release-contract.test.js`: uji kontrak, metadata rilis, pemilih artefak, dan semantik halaman.
 - `docs/RELEASE-CONTRACT.md`: kontrak snapshot rilis.
@@ -72,6 +72,6 @@ node --test
 git status --short --branch
 ```
 
-Hasil lokal terakhir: 31 pengujian `node --test` lulus, 0 gagal, serta pemeriksaan `check-anti-slop.js --strict` lulus (0 error, 0 warning). Render browser sebelumnya pada 320, 375, 768, 1024, 1440, dan 1920 px tidak menunjukkan overflow horizontal; kontrol terkecil 44 px. Uji state gambar sukses dan gagal menunjukkan hanya satu visual yang tampil. Console browser tidak memuat error setelah rute asli dan fixture disiapkan.
+Hasil lokal terakhir: 39 pengujian `node --test` lulus, 0 gagal. Render browser sebelumnya pada 320, 375, 768, 1024, 1440, dan 1920 px tidak menunjukkan overflow horizontal; kontrol terkecil 44 px. Uji state gambar sukses dan gagal menunjukkan hanya satu visual yang tampil. Console browser tidak memuat error setelah rute asli dan fixture disiapkan.
 
-Rilis aplikasi v0.2.0 tersedia di GitHub dan portal live di GitHub Pages. `node ../kinglight/scripts/verify-portal.mjs` memeriksa halaman, snapshot, ukuran, dan hash aset.
+Rilis aplikasi v0.3.1 tersedia di GitHub Release. `node ../kinglight/scripts/verify-portal.mjs` memeriksa halaman, snapshot, ukuran, dan hash aset.

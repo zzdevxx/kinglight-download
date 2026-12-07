@@ -1,6 +1,6 @@
 # Dokumentasi Teknis
 
-Status: portal v0.2.0 dipublikasikan di GitHub Pages pada 2026-11-26. Snapshot live dan kedua aset telah diverifikasi.
+Status: snapshot portal menunjuk rilis v0.3.1 yang diterbitkan pada 2026-12-07T20:31:37Z. Kedua aset telah diunduh ulang dan dicocokkan ukuran serta SHA-256.
 
 Portal `kinglight-download` adalah situs statis tanpa build step, dependensi npm, akun, basis data, server aplikasi, analitik, atau AI. Browser memuat HTML, CSS, JavaScript, lalu membaca `release.json` dari direktori yang sama.
 
@@ -29,7 +29,7 @@ Tautan CSS dan JavaScript memakai `?design=remake` sebagai cache key stabil. Que
 | `data-deletion.html` | Penghapusan konfigurasi lokal oleh pengguna. |
 | `favicon.svg` | Tanda tipografi KL konsol biru gelap (`#06123c`, `#091b56`, `#4d70c9`, `#f1f5ff`, `#6e9df8`). |
 | `release.json` | Snapshot rilis. Sumber versi tetap berada di Kinglight. |
-| `assets/simulator.webp` | Screenshot 1440x810 dari executable portable v0.2.0 yang dijalankan. |
+| `assets/simulator.webp` | Screenshot 1440x810 dari executable v0.3.1 yang dijalankan. |
 | `assets/fonts/BarlowCondensed-Bold.ttf` | Font display self-hosted dari Google Fonts. |
 | `assets/fonts/OFL.txt` | Lisensi SIL Open Font License 1.1. |
 | `assets/fonts/SOURCE.md` | Sumber font dan catatan pemakaian. |
@@ -48,7 +48,7 @@ Tautan CSS dan JavaScript memakai `?design=remake` sebagai cache key stabil. Que
 5. Hero dan panel memakai `artifact.url` yang sudah lolos pemeriksaan URL GitHub Release Kinglight.
 6. Pemeriksaan checksum tetap berada di rincian rilis, bukan di alur penggunaan simulator.
 
-Versi, tag, tanggal, ukuran, hash, dan nama berkas tidak ditulis manual di HTML, CSS, atau JavaScript. Snapshot `release.json` v0.2.0 dibuat dari aset GitHub Release yang sudah diunduh ulang dan dicocokkan.
+Versi, tag, tanggal, ukuran, hash, dan nama berkas tidak ditulis manual di HTML, CSS, atau JavaScript. Snapshot `release.json` v0.3.1 dibuat dari aset GitHub Release yang sudah diunduh ulang dan dicocokkan.
 
 ## Keadaan tampilan
 
@@ -64,7 +64,7 @@ Copy SHA-256 memakai Clipboard API dengan fallback textarea. Status "Menyalin ha
 
 ## Aset visual
 
-Halaman menampilkan screenshot asli `assets/simulator.webp` dengan rasio 16:9, diambil dari executable portable v0.2.0 yang dijalankan. Jika gambar gagal dimuat, `initScreenshot` menampilkan `Pratinjau belum dapat ditampilkan. Coba muat ulang halaman.`. Aturan `[hidden]` global mencegah gambar rusak dan fallback tampil bersamaan. Screenshot bukan hasil generasi gambar atau salinan video.
+Halaman menampilkan screenshot asli `assets/simulator.webp` dengan rasio 16:9, diambil dari executable v0.3.1 yang dijalankan. Jika gambar gagal dimuat, `initScreenshot` menampilkan `Pratinjau belum dapat ditampilkan. Coba muat ulang halaman.`. Aturan `[hidden]` global mencegah gambar rusak dan fallback tampil bersamaan. Screenshot bukan hasil generasi gambar atau salinan video.
 
 Bingkai screenshot hanya memakai border `1 px` (`--line-strong`), radius `6 px`, dan bayangan gelap (`0 18px 42px rgba(2, 6, 20, 0.72)`). Tidak ada `console-frame-top`, rel samping, tanda grooves, `512`, `DMX`, atau kontrol aplikasi palsu. Detail yang ditampilkan sebagai fakta: Windows x64 dari artefak, WebView2 Runtime, dan Art-Net opsional untuk lampu fisik.
 
@@ -96,8 +96,8 @@ Baca [docs/RELEASE-CONTRACT.md](docs/RELEASE-CONTRACT.md). Ringkasan:
 
 ## Publish
 
-Rilis v0.2.0 telah mengikuti urutan tersebut. `node --test` lulus 31 tes dan `check-anti-slop.js --strict` lulus 0 error/warning. Browser lokal dan live pada v0.2.0 memverifikasi render responsif pada enam lebar, screenshot 1440x810, link installer dan portable, kontrol salin SHA-256, serta console tanpa error. `scripts/verify-portal.mjs` lulus sembilan pemeriksaan terhadap halaman, snapshot, ukuran, dan hash dua aset.
+Snapshot v0.3.1 dibuat mengikuti urutan tersebut dari aset GitHub Release yang diunduh ulang dan dicocokkan. `node --test` lulus 39 tes. Verifikasi live dijalankan setelah commit portal tersinkron dan GitHub Pages selesai deploy.
 
-Commit portal dan source tersinkron di `origin`, `codeberg`, dan `github`. GitHub Pages memuat snapshot `v0.2.0`.
+Commit portal dan source tersinkron di `origin`, `codeberg`, dan `github` untuk setiap publish. GitHub Pages memuat snapshot dari branch portal yang terverifikasi.
 
 Jika salah satu remote gagal atau lebih maju, hentikan klaim publish lengkap dan minta keputusan. Push paksa, mirror, reset, dan rewrite riwayat dilarang.

@@ -2,7 +2,7 @@
 
 Portal unduhan publik Kinglight. Menyajikan installer dan portable zip yang diterbitkan repo aplikasi.
 
-Dokumen ini adalah kontrak lintas repo. Setiap angka dan hash di sini diambil dari berkas aktual pada 2 Desember 2026.
+Dokumen ini adalah kontrak lintas repo. Setiap angka dan hash di sini diambil dari berkas aktual pada 8 Desember 2026.
 
 ---
 
@@ -31,25 +31,25 @@ Sisi aplikasi: [../kinglight/ECOSYSTEM.md](../kinglight/ECOSYSTEM.md)
 | `data-deletion.html` | Halaman permintaan hapus data |
 | `assets/` | Gambar dan ikon |
 
-Isi `release.json` pada 2 Desember 2026:
+Isi `release.json` pada 8 Desember 2026:
 
 | Field | Nilai |
 |:---|:---|
 | `schemaVersion` | `1` |
 | `status` | `available` |
-| `version` | `0.2.0` |
-| `tag` | `v0.2.0` |
-| `sourceCommit` | `90cccb67b3dc3504926fbb1c2b6673c0af0b3b46` |
-| `publishedAt` | `2026-11-26T06:18:17Z` |
+| `version` | `0.3.1` |
+| `tag` | `v0.3.1` |
+| `sourceCommit` | `043c54f005313eeb2379aca559b556f2ad8c4c78` |
+| `publishedAt` | `2026-12-07T20:31:37Z` |
 | `channel` | `stable` |
-| `releaseUrl` | `https://github.com/zzdevxx/kinglight/releases/tag/v0.2.0` |
+| `releaseUrl` | `https://github.com/zzdevxx/kinglight/releases/tag/v0.3.1` |
 
 Artefak:
 
 | Platform | Arsitektur | Berkas | Ukuran | SHA-256 |
 |:---|:---|:---|---:|:---|
-| windows | x64 | `Kinglight_0.2.0_x64-setup.exe` | 2.126.488 | `8166f838dcf283ba17e36a034dca5fc1f45a62582d2eb2f52a30e32b5a9e88eb` |
-| windows | x64 | `Kinglight_0.2.0_x64-portable.zip` | 2.382.842 | `3f18c8e324bf919b50443f11110c3c59663efcc4ed44cdec05115c64c7a7f357` |
+| windows | x64 | `Kinglight_0.3.1_x64-setup.exe` | 2.209.817 | `735d9317428f16a4d9827f2e3f056a33d824c0df87fd24e44042a7665f7665f7` |
+| windows | x64 | `Kinglight_0.3.1_x64-portable.zip` | 2.486.213 | `51e86c6ac3b2852002296245f50f9c75d8ed0c5eecacd5514c1164198749c152` |
 
 ---
 
@@ -67,10 +67,10 @@ Artefak:
 
 | Pemeriksaan | Hasil |
 |:---|:---|
-| `release.json` version | `0.2.0`, cocok dengan `kinglight/VERSION` |
+| `release.json` version | `0.3.1`, cocok dengan `kinglight/VERSION` |
 | `sourceCommit` | ada dan berformat SHA penuh |
 | Dua artefak | installer dan portable, keduanya ber-hash |
-| Branch | `main`, belum ada upstream terkonfigurasi |
+| Branch | `main`, tersinkron ke tiga remote |
 | Remote | `origin`, `codeberg`, `github` |
 
 ---
