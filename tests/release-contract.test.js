@@ -40,12 +40,12 @@ const PAGES = ['../index.html', '../privacy.html', '../terms.html', '../data-del
 const TEST_COMMIT = 'abcdef0123456789abcdef0123456789abcdef01';
 const TEST_HASH = 'b'.repeat(64);
 const TEST_RELEASE_URL = 'https://github.com/zzdevxx/kinglight/releases/tag/test-only';
-const TEST_ASSET_URL = 'https://github.com/zzdevxx/kinglight/releases/download/test-only/fixture.bin';
+const TEST_ASSET_URL = 'https://github.com/zzdevxx/kinglight/releases/download/test-only/fixture.exe';
 
 const TEST_ARTIFACT = {
   platform: 'test',
   arch: 'test',
-  fileName: 'fixture.bin',
+  fileName: 'fixture.exe',
   url: TEST_ASSET_URL,
   sizeBytes: 2048,
   sha256: TEST_HASH
@@ -439,7 +439,7 @@ test('field artefak wajib bertipe dan berukuran sesuai kontrak', () => {
 
   const duplicate = validateReleaseSnapshot({
     ...availableFixture(),
-    artifacts: [{ ...TEST_ARTIFACT }, { ...TEST_ARTIFACT, fileName: 'other.bin' }]
+    artifacts: [{ ...TEST_ARTIFACT }, { ...TEST_ARTIFACT, fileName: 'other.exe' }]
   });
   assert.equal(duplicate.code, 'artifacts[1].url');
 });
@@ -1016,5 +1016,31 @@ test('initReveal mengatur stagger 40ms, IntersectionObserver, dan fallback prefe
   assert.equal(initReveal(reducedRoot, reducedWin), null);
   assert.equal(reducedDocClasses.has('has-reveal'), false);
   assert.equal(reducedNode.classList.contains('is-revealed'), true);
+});
+
+test('URL artefak wajib mengikat tag rilis dan nama berkas', () => {
+  const wrongTag = validateReleaseSnapshot(availableFixture({
+    artifacts: [{
+      ...TEST_ARTIFACT,
+      url: 'https://github.com/zzdevxx/kinglight/releases/download/v9.9.9/fixture.exe'
+    }]
+  }));
+  assert.equal(wrongTag.ok, false);
+  assert.equal(wrongTag.code, 'artifacts[0].url');
+
+  const wrongFile = validateReleaseSnapshot(availableFixture({
+    artifacts: [{
+      ...TEST_ARTIFACT,
+      url: 'https://github.com/zzdevxx/kinglight/releases/download/test-only/other.exe'
+    }]
+  }));
+  assert.equal(wrongFile.ok, false);
+  assert.equal(wrongFile.code, 'artifacts[0].url');
+
+  const wrongReleaseTag = validateReleaseSnapshot(availableFixture({
+    releaseUrl: 'https://github.com/zzdevxx/kinglight/releases/tag/v9.9.9'
+  }));
+  assert.equal(wrongReleaseTag.ok, false);
+  assert.equal(wrongReleaseTag.code, 'releaseUrl');
 });
 

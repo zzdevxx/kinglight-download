@@ -107,19 +107,35 @@ export function isIsoTimestamp(value) {
   return isNonEmptyText(value) && ISO_DATE_PATTERN.test(value) && Number.isFinite(Date.parse(value));
 }
 
-export function validateArtifact(value, index) {
+export function validateArtifact(value, index, tag) {
   const prefix = `artifacts[${index}]`;
   if (!isRecord(value)) {
     return fail(prefix, `Artifact entry ${index + 1} must be an object.`);
   }
 
   for (const field of ['platform', 'arch', 'fileName']) {
-    if (!isNonEmptyText(value[field])) {
+    if (!isNonEmptyText(value[field]) || value[field].trim().length > 255) {
       return fail(`${prefix}.${field}`, `Artifact ${index + 1} requires non-empty text for ${field}.`);
     }
   }
+  if (!/\.(exe|zip)$/i.test(value.fileName.trim())) {
+    return fail(`${prefix}.fileName`, `Artifact ${index + 1} file name must end in .exe or .zip.`);
+  }
   if (!isOfficialAssetUrl(value.url)) {
     return fail(`${prefix}.url`, `Artifact ${index + 1} URL must point to a Kinglight GitHub Release asset.`);
+  }
+  if (typeof tag === 'string' && tag.trim() !== '') {
+    const parsed = parseOfficialUrl(value.url);
+    const segments = parsed.rest.slice('download/'.length).split('/');
+    let decodedFileName = '';
+    try {
+      decodedFileName = decodeURIComponent(segments[1] || '');
+    } catch {
+      return fail(`${prefix}.url`, `Artifact ${index + 1} URL file name is not valid encoding.`);
+    }
+    if (segments[0] !== tag.trim() || decodedFileName !== value.fileName.trim()) {
+      return fail(`${prefix}.url`, `Artifact ${index + 1} URL must match the release tag and file name.`);
+    }
   }
   if (!Number.isSafeInteger(value.sizeBytes) || value.sizeBytes < 0) {
     return fail(`${prefix}.sizeBytes`, `Artifact ${index + 1} size must be a non-negative integer.`);
@@ -174,20 +190,34 @@ export function validateReleaseSnapshot(input) {
   if (!isIsoTimestamp(input.publishedAt)) {
     return fail('publishedAt', 'publishedAt must be a valid ISO 8601 timestamp.');
   }
-  if (!isOfficialReleaseUrl(input.releaseUrl)) {
+  if (input.version.trim().length > 128 || input.tag.trim().length > 128) {
+    return fail('tag', 'Version and tag must not exceed 128 characters.');
+  }
+  const releaseParsed = parseOfficialUrl(input.releaseUrl);
+  if (
+    !isOfficialReleaseUrl(input.releaseUrl)
+    || releaseParsed === null
+    || releaseParsed.rest !== `tag/${input.tag.trim()}`
+  ) {
     return fail('releaseUrl', 'releaseUrl must point to a Kinglight GitHub Release.');
   }
-  if (hasOwn(input, 'notesUrl') && !isOfficialNotesUrl(input.notesUrl)) {
-    return fail('notesUrl', 'notesUrl must point to a Kinglight GitHub Release page.');
+  if (hasOwn(input, 'notesUrl')) {
+    const notesParsed = parseOfficialUrl(input.notesUrl);
+    if (notesParsed === null || notesParsed.rest !== `tag/${input.tag.trim()}`) {
+      return fail('notesUrl', 'notesUrl must point to a Kinglight GitHub Release page.');
+    }
   }
   if (input.artifacts.length === 0) {
     return fail('artifacts', 'Available status requires at least one artifact.');
+  }
+  if (input.artifacts.length > 16) {
+    return fail('artifacts', 'Artifact count must not exceed 16.');
   }
 
   const artifacts = [];
   const seenUrls = new Set();
   for (const [index, raw] of input.artifacts.entries()) {
-    const result = validateArtifact(raw, index);
+    const result = validateArtifact(raw, index, input.tag);
     if (!result.ok) {
       return result;
     }
@@ -615,6 +645,42 @@ function renderAvailable(setState, content, release, root) {
   observeRevealElements(root, globalThis.window);
 }
 
+async function responseJsonCapped(response) {
+  if (typeof response.text !== 'function') {
+    return response.json();
+  }
+  const text = await response.text();
+  if (text.length > 2_000_000) {
+    throw new Error('Response body too large.');
+  }
+  return JSON.parse(text);
+}
+
+function artifactsPassBinding(candidate) {
+  if (!Array.isArray(candidate.artifacts) || candidate.artifacts.length === 0 || candidate.artifacts.length > 16) {
+    return false;
+  }
+  const seenUrls = new Set();
+  for (const [index, artifact] of candidate.artifacts.entries()) {
+    const result = validateArtifact(artifact, index, candidate.tag);
+    if (!result.ok || seenUrls.has(result.release.url)) {
+      return false;
+    }
+    seenUrls.add(result.release.url);
+  }
+  const parsed = parseOfficialUrl(candidate.releaseUrl);
+  return parsed !== null && parsed.rest === `tag/${candidate.tag}`;
+}
+
+function sameArtifactSet(left, right) {
+  if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) {
+    return false;
+  }
+  const key = (artifact) => `${artifact.fileName}|${artifact.sha256}|${artifact.sizeBytes}|${artifact.url}`;
+  const rightKeys = new Set(right.map(key));
+  return left.every((artifact) => rightKeys.has(key(artifact)));
+}
+
 async function fetchWorkerRelease(timeoutMs = 3500) {
   const controller = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
@@ -626,7 +692,7 @@ async function fetchWorkerRelease(timeoutMs = 3500) {
     if (!response.ok) {
       return null;
     }
-    return await response.json();
+    return await responseJsonCapped(response);
   } catch {
     return null;
   } finally {
@@ -694,7 +760,7 @@ export async function initPortal(root = globalThis.document) {
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
-    const snapshot = await response.json();
+    const snapshot = await responseJsonCapped(response);
     const result = validateReleaseSnapshot(snapshot);
 
     if (!result.ok) {
@@ -704,7 +770,14 @@ export async function initPortal(root = globalThis.document) {
     }
 
     const workerPayload = await fetchWorkerRelease();
-    const release = mergeWorkerRelease(result.release, workerPayload);
+    const merged = mergeWorkerRelease(result.release, workerPayload);
+    let release = merged;
+    if (merged !== result.release) {
+      const sameTagPinned = result.release.status !== STATUS_AVAILABLE
+        || merged.tag !== result.release.tag
+        || sameArtifactSet(merged.artifacts, result.release.artifacts);
+      release = artifactsPassBinding(merged) && sameTagPinned ? merged : result.release;
+    }
 
     if (release.status === STATUS_UNRELEASED) {
       renderUnreleased(setState, content);
